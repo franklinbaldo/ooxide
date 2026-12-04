@@ -1,0 +1,381 @@
+//! Document model → OOXML parts → zip archive.
+
+mod document;
+mod styles;
+pub(crate) mod xml;
+
+use crate::Error;
+use crate::model::{Block, Document, List};
+use document::{NAMESPACES, Writer};
+use std::fmt::Write as _;
+use std::io::{Cursor, Write};
+use xml::push_escaped;
+use zip::write::SimpleFileOptions;
+use zip::{CompressionMethod, ZipWriter};
+
+const MAIN: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+
+pub fn write(document: &Document) -> Result<Vec<u8>, Error> {
+    let styles = styles::cluster(document);
+    let language = document
+        .language
+        .clone()
+        .unwrap_or_else(|| "en-US".to_string());
+
+    let mut writer = Writer {
+        out: String::with_capacity(64 * 1024),
+        styles: &styles,
+        document,
+        drawing: 0,
+    };
+    writer
+        .out
+        .push_str(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document "#);
+    writer.out.push_str(NAMESPACES);
+    writer.out.push_str("><w:body>");
+    writer.blocks(&document.body);
+    if !matches!(document.body.last(), Some(Block::Paragraph(_))) {
+        writer.out.push_str("<w:p/>");
+    }
+    document::section(&mut writer.out, document);
+    writer.out.push_str("</w:body></w:document>");
+    let body = std::mem::take(&mut writer.out);
+
+    let mut part = |root: &str, blocks: &[Block]| -> String {
+        writer.out = String::with_capacity(4096);
+        let _ = write!(
+            writer.out,
+            r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:{root} {NAMESPACES}>"#
+        );
+        writer.blocks(blocks);
+        if !matches!(blocks.last(), Some(Block::Paragraph(_))) {
+            writer.out.push_str("<w:p/>");
+        }
+        let _ = write!(writer.out, "</w:{root}>");
+        std::mem::take(&mut writer.out)
+    };
+    let header = document.header.as_deref().map(|blocks| part("hdr", blocks));
+    let footer = document.footer.as_deref().map(|blocks| part("ftr", blocks));
+
+    let relationships = relationships(document);
+    let mut parts: Vec<(String, Vec<u8>, bool)> = vec![
+        (
+            "[Content_Types].xml".into(),
+            content_types(document).into_bytes(),
+            true,
+        ),
+        (
+            "_rels/.rels".into(),
+            PACKAGE_RELATIONSHIPS.as_bytes().to_vec(),
+            true,
+        ),
+        (
+            "docProps/core.xml".into(),
+            core_properties(document, &language).into_bytes(),
+            true,
+        ),
+        (
+            "docProps/app.xml".into(),
+            APP_PROPERTIES.as_bytes().to_vec(),
+            true,
+        ),
+        ("word/document.xml".into(), body.into_bytes(), true),
+        (
+            "word/_rels/document.xml.rels".into(),
+            relationships.document.into_bytes(),
+            true,
+        ),
+        (
+            "word/styles.xml".into(),
+            styles::write(&styles, &language).into_bytes(),
+            true,
+        ),
+        (
+            "word/settings.xml".into(),
+            settings(&language).into_bytes(),
+            true,
+        ),
+    ];
+    if !document.lists.is_empty() {
+        parts.push((
+            "word/numbering.xml".into(),
+            numbering(&document.lists).into_bytes(),
+            true,
+        ));
+    }
+    if let Some(header) = header {
+        parts.push(("word/header1.xml".into(), header.into_bytes(), true));
+        parts.push((
+            "word/_rels/header1.xml.rels".into(),
+            relationships.parts.clone().into_bytes(),
+            true,
+        ));
+    }
+    if let Some(footer) = footer {
+        parts.push(("word/footer1.xml".into(), footer.into_bytes(), true));
+        parts.push((
+            "word/_rels/footer1.xml.rels".into(),
+            relationships.parts.into_bytes(),
+            true,
+        ));
+    }
+    for (index, image) in document.images.iter().enumerate() {
+        parts.push((
+            format!("word/media/image{index}.{}", image.extension),
+            image.bytes.to_vec(),
+            false,
+        ));
+    }
+
+    let mut archive = ZipWriter::new(Cursor::new(Vec::with_capacity(32 * 1024)));
+    let deflated = SimpleFileOptions::default()
+        .compression_method(CompressionMethod::Deflated)
+        .compression_level(Some(6));
+    // Pictures are compressed already.
+    let stored = SimpleFileOptions::default().compression_method(CompressionMethod::Stored);
+    for (name, bytes, compress) in parts {
+        archive
+            .start_file(name, if compress { deflated } else { stored })
+            .map_err(|error| Error::Archive(error.to_string()))?;
+        archive
+            .write_all(&bytes)
+            .map_err(|error| Error::Archive(error.to_string()))?;
+    }
+    let cursor = archive
+        .finish()
+        .map_err(|error| Error::Archive(error.to_string()))?;
+
+    Ok(cursor.into_inner())
+}
+
+const PACKAGE_RELATIONSHIPS: &str = concat!(
+    r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"#,
+    r#"<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">"#,
+    r#"<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>"#,
+    r#"<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>"#,
+    r#"<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>"#,
+    r#"</Relationships>"#,
+);
+
+const APP_PROPERTIES: &str = concat!(
+    r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"#,
+    r#"<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>ooxide</Application></Properties>"#,
+);
+
+fn content_types(document: &Document) -> String {
+    let mut out = String::from(concat!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"#,
+        r#"<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">"#,
+        r#"<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>"#,
+        r#"<Default Extension="xml" ContentType="application/xml"/>"#,
+    ));
+    let mut extensions: Vec<(&str, &str)> = document
+        .images
+        .iter()
+        .map(|image| (image.extension, image.content_type))
+        .collect();
+    extensions.sort_unstable();
+    extensions.dedup();
+    for (extension, content_type) in extensions {
+        let _ = write!(
+            out,
+            r#"<Default Extension="{extension}" ContentType="{content_type}"/>"#
+        );
+    }
+    let overrides = [
+        (
+            "/word/document.xml",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml",
+            true,
+        ),
+        (
+            "/word/styles.xml",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml",
+            true,
+        ),
+        (
+            "/word/settings.xml",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml",
+            true,
+        ),
+        (
+            "/word/numbering.xml",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml",
+            !document.lists.is_empty(),
+        ),
+        (
+            "/word/header1.xml",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml",
+            document.header.is_some(),
+        ),
+        (
+            "/word/footer1.xml",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml",
+            document.footer.is_some(),
+        ),
+        (
+            "/docProps/core.xml",
+            "application/vnd.openxmlformats-package.core-properties+xml",
+            true,
+        ),
+        (
+            "/docProps/app.xml",
+            "application/vnd.openxmlformats-officedocument.extended-properties+xml",
+            true,
+        ),
+    ];
+    for (name, content_type, present) in overrides {
+        if present {
+            let _ = write!(
+                out,
+                r#"<Override PartName="{name}" ContentType="{content_type}"/>"#
+            );
+        }
+    }
+    out.push_str("</Types>");
+    out
+}
+
+struct Relationships {
+    document: String,
+    /// Images and links, for headers and footers.
+    parts: String,
+}
+
+fn relationships(document: &Document) -> Relationships {
+    let mut shared = String::new();
+    for (index, image) in document.images.iter().enumerate() {
+        let _ = write!(
+            shared,
+            r#"<Relationship Id="rIdI{index}" Type="{MAIN}/image" Target="media/image{index}.{}"/>"#,
+            image.extension
+        );
+    }
+    for (index, link) in document.links.iter().enumerate() {
+        let _ = write!(
+            shared,
+            r#"<Relationship Id="rIdL{index}" Type="{MAIN}/hyperlink" TargetMode="External" Target=""#
+        );
+        push_escaped(&mut shared, link);
+        shared.push_str(r#""/>"#);
+    }
+
+    let open = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">"#;
+    let mut main = String::from(open);
+    let _ = write!(
+        main,
+        r#"<Relationship Id="rIdStyles" Type="{MAIN}/styles" Target="styles.xml"/>"#
+    );
+    let _ = write!(
+        main,
+        r#"<Relationship Id="rIdSettings" Type="{MAIN}/settings" Target="settings.xml"/>"#
+    );
+    if !document.lists.is_empty() {
+        let _ = write!(
+            main,
+            r#"<Relationship Id="rIdNumbering" Type="{MAIN}/numbering" Target="numbering.xml"/>"#
+        );
+    }
+    if document.header.is_some() {
+        let _ = write!(
+            main,
+            r#"<Relationship Id="rIdHeader" Type="{MAIN}/header" Target="header1.xml"/>"#
+        );
+    }
+    if document.footer.is_some() {
+        let _ = write!(
+            main,
+            r#"<Relationship Id="rIdFooter" Type="{MAIN}/footer" Target="footer1.xml"/>"#
+        );
+    }
+    main.push_str(&shared);
+    main.push_str("</Relationships>");
+
+    Relationships {
+        document: main,
+        parts: format!("{open}{shared}</Relationships>"),
+    }
+}
+
+fn core_properties(document: &Document, language: &str) -> String {
+    let mut out = String::from(concat!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"#,
+        r#"<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" "#,
+        r#"xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" "#,
+        r#"xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">"#,
+    ));
+    if let Some(title) = &document.title {
+        out.push_str("<dc:title>");
+        push_escaped(&mut out, title);
+        out.push_str("</dc:title>");
+    }
+    out.push_str("<dc:language>");
+    push_escaped(&mut out, language);
+    out.push_str("</dc:language></cp:coreProperties>");
+    out
+}
+
+fn settings(language: &str) -> String {
+    let mut out = String::from(concat!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"#,
+        r#"<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">"#,
+        r#"<w:zoom w:percent="100"/><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/>"#,
+        r#"<w:compat>"#,
+        r#"<w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/>"#,
+        r#"<w:compatSetting w:name="overrideTableStyleFontSizeAndJustification" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/>"#,
+        r#"<w:compatSetting w:name="enableOpenTypeFeatures" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/>"#,
+        r#"<w:compatSetting w:name="doNotFlipMirrorIndents" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/>"#,
+        r#"</w:compat><w:themeFontLang w:val=""#,
+    ));
+    push_escaped(&mut out, language);
+    out.push_str(r#""/></w:settings>"#);
+    out
+}
+
+fn numbering(lists: &[List]) -> String {
+    let mut out = String::from(concat!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"#,
+        r#"<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">"#,
+    ));
+    for (index, list) in lists.iter().enumerate() {
+        let _ = write!(
+            out,
+            r#"<w:abstractNum w:abstractNumId="{index}"><w:multiLevelType w:val="multilevel"/>"#
+        );
+        for (level, definition) in list.levels.iter().enumerate() {
+            let _ = write!(
+                out,
+                r#"<w:lvl w:ilvl="{level}"><w:start w:val="{}"/><w:numFmt w:val="{}"/>"#,
+                list.start, definition.format
+            );
+            if definition.hanging == 0 {
+                out.push_str(r#"<w:suff w:val="space"/>"#);
+            }
+            out.push_str(r#"<w:lvlText w:val=""#);
+            push_escaped(&mut out, &definition.text);
+            let _ = write!(
+                out,
+                r#""/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="{}" w:hanging="{}"/></w:pPr>"#,
+                definition.indent_left, definition.hanging
+            );
+            let mut props = String::new();
+            document::write_run_props(
+                &mut props,
+                &definition.props,
+                &crate::model::RunProps::default(),
+            );
+            out.push_str(&props);
+            out.push_str("</w:lvl>");
+        }
+        out.push_str("</w:abstractNum>");
+    }
+    for index in 0..lists.len() {
+        let _ = write!(
+            out,
+            r#"<w:num w:numId="{}"><w:abstractNumId w:val="{index}"/></w:num>"#,
+            index + 1
+        );
+    }
+    out.push_str("</w:numbering>");
+    out
+}

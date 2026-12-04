@@ -1,0 +1,6 @@
+/target
+/php/vendor
+/php/composer.lock
+/php/.phpunit.cache
+/corpus/**/out/
+.DS_Store

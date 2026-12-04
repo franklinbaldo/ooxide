@@ -1,0 +1,253 @@
+//! What the builder turns each kind of HTML into, asserted on the WordprocessingML it writes.
+
+mod common;
+
+use common::{count, render, render_with};
+
+const PIXEL_PNG: &str = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
+#[test]
+fn adjoining_vertical_margins_collapse_into_paragraph_spacing() {
+    let rendered = render(
+        r#"<body style="margin:0"><p style="margin:20px 0">A</p><p style="margin:30px 0 10px">B</p></body>"#,
+    );
+
+    let body = rendered.body();
+    // 20px, then max(20px, 30px), then 10px: 15 twips a px.
+    assert!(
+        body.contains(r#"<w:spacing w:before="300" w:after="0"/>"#),
+        "{body}"
+    );
+    assert!(
+        body.contains(r#"<w:spacing w:before="450" w:after="150"/>"#),
+        "{body}"
+    );
+}
+
+#[test]
+fn a_decorated_box_of_text_becomes_a_bordered_shaded_paragraph() {
+    let rendered = render(
+        r#"<body style="margin:0"><div style="border:1px solid #f00;padding:8px;background:#eee">Boxed</div></body>"#,
+    );
+
+    let body = rendered.body();
+    assert!(!body.contains("<w:tbl>"), "{body}");
+    assert!(
+        body.contains(r#"<w:top w:val="single" w:sz="6" w:space="6" w:color="FF0000"/>"#),
+        "{body}"
+    );
+    assert!(body.contains(r#"<w:shd w:val="clear" w:color="auto" w:fill="EEEEEE"/>"#));
+    // The text sits inside the padding and border: 9px on each side.
+    assert!(
+        body.contains(r#"<w:ind w:left="135" w:right="135"/>"#),
+        "{body}"
+    );
+}
+
+#[test]
+fn a_box_holding_blocks_becomes_a_single_cell_table() {
+    let rendered =
+        render(r#"<div style="border:2px solid #000;padding:12px"><p>One</p><p>Two</p></div>"#);
+
+    let body = rendered.body();
+    assert_eq!(count(body, "<w:tbl>"), 1, "{body}");
+    assert_eq!(count(body, "<w:tc>"), 1, "{body}");
+    assert!(body.contains(r#"<w:left w:val="single" w:sz="12" w:space="0" w:color="000000"/>"#));
+}
+
+#[test]
+fn nested_lists_use_numbering_levels_and_ordered_lists_keep_their_start() {
+    let rendered = render(
+        r#"<ul><li>One<ul><li>Nested</li></ul></li></ul><ol start="3" type="a"><li>Third</li></ol>"#,
+    );
+
+    let body = rendered.body();
+    assert!(body.contains(r#"<w:ilvl w:val="0"/>"#));
+    assert!(body.contains(r#"<w:ilvl w:val="1"/>"#));
+    let numbering = rendered.part("word/numbering.xml");
+    assert!(
+        numbering.contains(r#"<w:lvlText w:val="○"/>"#),
+        "{numbering}"
+    );
+    assert!(
+        numbering.contains(r#"<w:start w:val="3"/><w:numFmt w:val="lowerLetter"/>"#),
+        "{numbering}"
+    );
+}
+
+#[test]
+fn links_point_to_bookmarks_or_external_relationships() {
+    let rendered = render(
+        r##"<p><a href="#part">Go</a> or <a href="https://x.test/a?b=1&amp;c=2">away</a></p><h2 id="part">Part</h2>"##,
+    );
+
+    let body = rendered.body();
+    assert!(body.contains(r#"<w:hyperlink w:anchor="part">"#), "{body}");
+    assert!(
+        body.contains(r#"<w:bookmarkStart w:id="1" w:name="part"/>"#),
+        "{body}"
+    );
+    assert!(body.contains(r#"<w:hyperlink r:id="rIdL0">"#), "{body}");
+    assert!(
+        rendered
+            .part("word/_rels/document.xml.rels")
+            .contains(r#"TargetMode="External" Target="https://x.test/a?b=1&amp;c=2""#)
+    );
+}
+
+#[test]
+fn a_flex_row_becomes_a_borderless_table_with_gap_columns() {
+    let rendered = render(
+        r#"<body style="margin:0"><div style="display:flex;gap:16px"><div style="flex:1">L</div><div style="flex:1">R</div></div></body>"#,
+    );
+
+    let body = rendered.body();
+    assert_eq!(count(body, "<w:tc>"), 3, "{body}");
+    assert!(body.contains(r#"<w:gridCol w:w="240"/>"#), "{body}");
+    let grid: Vec<&str> = body.matches(r#"<w:gridCol w:w="4"#).collect();
+    assert_eq!(grid.len(), 2, "two equal flexible columns: {body}");
+}
+
+#[test]
+fn grid_fractions_share_the_width_after_gaps() {
+    let rendered = render(
+        r#"<body style="margin:0"><div style="display:grid;grid-template-columns:1fr 2fr;gap:8px"><div>a</div><div>b</div><div>c</div></div></body>"#,
+    );
+
+    let body = rendered.body();
+    let columns: Vec<i32> = body
+        .split(r#"<w:gridCol w:w=""#)
+        .skip(1)
+        .map(|rest| rest[..rest.find('"').unwrap()].parse().unwrap())
+        .collect();
+    assert_eq!(columns.len(), 3, "{body}");
+    assert_eq!(columns[1], 120);
+    assert!((columns[2] - 2 * columns[0]).abs() <= 1, "{columns:?}");
+    // Three items in two columns: two rows, with the row gap between them.
+    assert_eq!(count(body, "<w:tr>"), 3, "{body}");
+    assert_eq!(
+        count(body, r#"w:line="120" w:lineRule="exact""#),
+        3,
+        "{body}"
+    );
+}
+
+#[test]
+fn row_and_column_spans_merge_cells() {
+    let rendered = render(
+        r#"<table><tr><td rowspan="2">A</td><td colspan="2">B</td></tr><tr><td>C</td></tr></table>"#,
+    );
+
+    let body = rendered.body();
+    assert!(body.contains(r#"<w:vMerge w:val="restart"/>"#), "{body}");
+    assert!(body.contains("<w:vMerge/>"), "{body}");
+    assert!(body.contains(r#"<w:gridSpan w:val="2"/>"#), "{body}");
+    // The second row covers the three columns: merged cell, C, then a filler.
+    let second_row = &body[body.rfind("<w:tr>").unwrap()..];
+    assert_eq!(count(second_row, "<w:tc>"), 3, "{second_row}");
+}
+
+#[test]
+fn page_rules_set_the_section_and_margin_boxes_become_the_footer() {
+    let rendered = render(
+        r#"<style>
+            @page { size: A4 landscape; margin: 20mm;
+                @bottom-right { content: "Page " counter(page) " / " counter(pages) } }
+            h1 { break-before: page }
+        </style><p>a</p><h1>Title</h1>"#,
+    );
+
+    let document = rendered.document();
+    assert!(document.contains(r#"<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>"#));
+    assert!(document.contains(r#"w:top="1134" w:right="1134" w:bottom="1134" w:left="1134""#));
+    assert!(document.contains("<w:pageBreakBefore/>"));
+    assert!(document.contains(r#"<w:footerReference w:type="default" r:id="rIdFooter"/>"#));
+    let footer = rendered.part("word/footer1.xml");
+    assert!(footer.contains(r#"<w:jc w:val="right"/>"#), "{footer}");
+    assert!(footer.contains(" PAGE "), "{footer}");
+    assert!(footer.contains(" NUMPAGES "), "{footer}");
+    assert_eq!(count(footer, r#"w:fldCharType="begin""#), 2);
+}
+
+#[test]
+fn images_are_sized_by_css_and_missing_ones_fall_back_to_their_alt_text() {
+    let rendered = render(&format!(
+        r#"<p><img src="{PIXEL_PNG}" style="width:96px;height:48px" alt="Logo"><img src="missing.png" alt="Absent"></p>"#
+    ));
+
+    let body = rendered.body();
+    assert!(
+        body.contains(r#"<wp:extent cx="914400" cy="457200"/>"#),
+        "{body}"
+    );
+    assert!(body.contains(r#"descr="Logo""#));
+    assert!(body.contains("Absent"));
+    assert!(rendered.has_diagnostic("image"));
+}
+
+#[test]
+fn inline_svg_is_embedded_as_a_vector_with_the_page_css_baked_in() {
+    let rendered = render(
+        r#"<style>.icon { width: 24px; height: 24px; color: #2563eb } .solid { fill: currentColor }</style>
+        <p><svg class="icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M0 0L24 24"/></svg>
+        <svg class="icon solid" viewBox="0 0 20 20"><path d="M10 2L18 18H2Z"/></svg></p>"#,
+    );
+
+    let body = rendered.body();
+    assert_eq!(count(body, "<asvg:svgBlip"), 2, "{body}");
+    // 24px in EMU.
+    assert!(
+        body.contains(r#"<wp:extent cx="228600" cy="228600"/>"#),
+        "{body}"
+    );
+    let svgs: Vec<String> = (0..4)
+        .filter_map(|index| {
+            let png = format!("word/media/image{index}.png");
+            let svg = format!("word/media/image{index}.svg");
+            (!rendered.parts.contains_key(&png))
+                .then(|| rendered.parts.get(&svg).cloned())
+                .flatten()
+        })
+        .collect();
+    assert_eq!(svgs.len(), 2);
+    assert!(svgs[0].contains(r##"stroke="#2563EB""##), "{}", svgs[0]);
+    assert!(svgs[0].contains(r##"fill="none""##));
+    assert!(svgs[1].contains("fill:#2563EB;"), "{}", svgs[1]);
+    assert!(
+        svgs.iter()
+            .all(|svg| svg.contains(r#"width="24" height="24""#))
+    );
+}
+
+#[test]
+fn strict_mode_refuses_what_cannot_be_represented() {
+    let options = ooxide::Options {
+        strict: true,
+        ..ooxide::Options::default()
+    };
+
+    let error = ooxide::render(r#"<img src="https://x.test/remote.png">"#, &options).unwrap_err();
+
+    let ooxide::Error::Strict(diagnostics) = error else {
+        panic!("expected a strict error, got {error:?}");
+    };
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.code == "image")
+    );
+    // Information alone does not fail a strict render.
+    render_with("<p>Fine</p>", &options);
+}
+
+#[test]
+fn the_schema_order_check_rejects_properties_word_would_refuse() {
+    let wrong = r#"<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="left"/><w:spacing/></w:pPr></w:p><w:tbl><w:tr><w:tc><w:tcPr/></w:tc></w:tr></w:tbl></w:document>"#;
+
+    let problem = common::check_schema_order(&roxmltree::Document::parse(wrong).unwrap());
+
+    assert_eq!(
+        problem,
+        Err("w:spacing is out of order in w:pPr".to_string())
+    );
+}

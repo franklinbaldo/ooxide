@@ -1,0 +1,72 @@
+/* The defaults of a browser printing HTML, after the HTML Living Standard rendering section. */
+
+html, address, blockquote, body, center, dialog, div, figure, figcaption, footer, form, header, hr,
+legend, listing, main, p, plaintext, pre, search, xmp, article, aside, h1, h2, h3, h4, h5, h6,
+hgroup, nav, section, dir, dd, dl, dt, menu, ol, ul, details, summary, fieldset, optgroup {
+  display: block;
+}
+
+head, link, meta, script, style, template, title, noscript, base, datalist, param, rp, area, map,
+[hidden], dialog:not([open]), input[type="hidden"] {
+  display: none;
+}
+
+html { color: #000; font-family: "Times New Roman", serif; font-size: 16px; line-height: normal; }
+body { margin: 8px; }
+
+p, blockquote, figure, listing, plaintext, pre, xmp, dl, ol, ul, menu, dir, fieldset { margin-top: 1em; margin-bottom: 1em; }
+blockquote, figure { margin-left: 40px; margin-right: 40px; }
+address { font-style: italic; }
+center { text-align: center; }
+
+h1 { font-size: 2em; margin-top: 0.67em; margin-bottom: 0.67em; }
+h2 { font-size: 1.5em; margin-top: 0.83em; margin-bottom: 0.83em; }
+h3 { font-size: 1.17em; margin-top: 1em; margin-bottom: 1em; }
+h4 { font-size: 1em; margin-top: 1.33em; margin-bottom: 1.33em; }
+h5 { font-size: 0.83em; margin-top: 1.67em; margin-bottom: 1.67em; }
+h6 { font-size: 0.67em; margin-top: 2.33em; margin-bottom: 2.33em; }
+h1, h2, h3, h4, h5, h6, b, strong, th, dt, summary, legend { font-weight: bold; }
+:is(article, aside, nav, section) h1 { font-size: 1.5em; margin-top: 0.83em; margin-bottom: 0.83em; }
+
+dd { margin-left: 40px; }
+ol, ul, menu, dir { padding-left: 40px; }
+ul, menu, dir { list-style-type: disc; }
+ol { list-style-type: decimal; }
+li { display: list-item; }
+:is(ul, ol, menu, dir) :is(ul, ol, menu, dir) { margin-top: 0; margin-bottom: 0; }
+:is(ul, menu, dir) :is(ul, menu, dir) { list-style-type: circle; }
+:is(ul, menu, dir) :is(ul, menu, dir) :is(ul, menu, dir) { list-style-type: square; }
+
+table { display: table; border-collapse: separate; border-spacing: 2px; text-indent: 0; box-sizing: border-box; }
+caption { display: table-caption; text-align: center; }
+colgroup { display: table-column-group; }
+col { display: table-column; }
+thead { display: table-header-group; vertical-align: middle; }
+tbody { display: table-row-group; vertical-align: middle; }
+tfoot { display: table-footer-group; vertical-align: middle; }
+tr { display: table-row; vertical-align: inherit; }
+td, th { display: table-cell; padding: 1px; vertical-align: inherit; }
+th { text-align: -internal-center; }
+
+hr { color: gray; border-style: inset; border-width: 1px; margin: 0.5em auto; overflow: hidden; }
+
+i, cite, em, var, dfn { font-style: italic; }
+u, ins { text-decoration: underline; }
+s, strike, del { text-decoration: line-through; }
+a[href] { color: #0000ee; text-decoration: underline; }
+small { font-size: smaller; }
+big { font-size: larger; }
+sub { vertical-align: sub; font-size: smaller; }
+sup { vertical-align: super; font-size: smaller; }
+mark { background-color: yellow; color: black; }
+abbr[title] { text-decoration: dotted underline; }
+code, kbd, samp, tt, pre, listing, plaintext, xmp { font-family: "Courier New", monospace; }
+pre, listing, plaintext, xmp { white-space: pre; }
+nobr { white-space: nowrap; }
+q::before { content: open-quote; }
+q::after { content: close-quote; }
+
+img, svg, video, canvas, iframe, embed, object { display: inline-block; }
+input, button, select, textarea, meter, progress { display: inline-block; }
+ruby { display: ruby; }
+rt { display: ruby-text; }

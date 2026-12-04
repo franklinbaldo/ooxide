@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport trimestriel</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 22mm 16mm; @bottom-right { content: "Page " counter(page) " sur " counter(pages); font-size: 9px; color: #6b7280; } @bottom-left { content: "Rapport trimestriel — Atelier Vélo Exemple"; font-size: 9px; color: #6b7280; } }
+</style>
+<link rel="stylesheet" href="tailwind.css">
+</head>
+<body class="font-sans text-gray-900 antialiased">
+  <header class="flex items-center justify-between border-b border-gray-200 pb-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-orange-600">Atelier Vélo Exemple</p>
+      <h1 class="text-2xl font-bold tracking-tight text-gray-900">Rapport trimestriel</h1>
+    </div>
+    <p class="text-sm text-gray-500">T3 2026</p>
+  </header>
+
+  <section class="mt-6 space-y-4">
+    <p class="text-sm leading-6 text-gray-700">Ce rapport résume l’activité de l’atelier sur le troisième trimestre. Les chiffres ci-dessous sont <strong class="font-semibold text-gray-900">provisoires</strong> et seront consolidés à la clôture, avec les <a href="https://example.org/annexes" class="text-orange-600 underline">annexes détaillées</a>.</p>
+    <div class="grid grid-cols-3 gap-4">
+      <div class="rounded-lg border border-gray-200 bg-gray-50 p-4">
+        <p class="text-xs font-medium uppercase text-gray-500">Réparations</p>
+        <p class="mt-1 text-2xl font-semibold text-gray-900">248</p>
+        <p class="text-xs text-green-700">+12 % sur un an</p>
+      </div>
+      <div class="rounded-lg border border-gray-200 bg-gray-50 p-4">
+        <p class="text-xs font-medium uppercase text-gray-500">Nouveaux clients</p>
+        <p class="mt-1 text-2xl font-semibold text-gray-900">31</p>
+        <p class="text-xs text-green-700">+9 sur le trimestre</p>
+      </div>
+      <div class="rounded-lg border border-gray-200 bg-gray-50 p-4">
+        <p class="text-xs font-medium uppercase text-gray-500">Devis signés</p>
+        <p class="mt-1 text-2xl font-semibold text-gray-900">19</p>
+        <p class="text-xs text-red-600">−3 sur le trimestre</p>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="mt-8 mb-3 border-b-2 border-orange-500 pb-1 text-lg font-semibold text-gray-900">Objectifs</h2>
+  <ul class="list-disc space-y-1 pl-5 text-sm text-gray-700">
+    <li>Réduire le délai de réparation à <em>dix jours</em>.</li>
+    <li>Ouvrir un second créneau le mercredi.
+      <ul class="mt-1 list-[circle] space-y-1 pl-5">
+        <li>en priorité pour les vélos cargo ;</li>
+        <li>avec un groupe de quatre au plus.</li>
+      </ul>
+    </li>
+    <li>Former l’équipe au nouveau barème.</li>
+  </ul>
+
+  <h2 class="mt-8 mb-3 text-lg font-semibold text-gray-900">Étapes</h2>
+  <ol class="list-decimal space-y-1 pl-5 text-sm text-gray-700">
+    <li>Recenser les vélos en attente.</li>
+    <li>Répartir les réparations par mécanicien.</li>
+    <li>Relancer les clients sans réponse.</li>
+  </ol>
+
+  <div class="mt-6 rounded-md border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
+    <p class="font-semibold">À retenir</p>
+    <p class="mt-1">Le nouveau barème entre en vigueur au 1<sup>er</sup> janvier. Les devis signés avant cette date restent à l’ancien tarif.</p>
+  </div>
+
+  <blockquote class="mt-6 border-l-4 border-orange-500 pl-4 text-sm italic text-gray-600">« Un vélo réparé vite est un vélo qui roule. »</blockquote>
+
+  <h2 class="mt-8 mb-3 text-lg font-semibold text-gray-900 break-before-page">Réparations par mécanicien</h2>
+  <table class="w-full border-collapse text-left text-sm">
+    <thead class="bg-gray-100 text-xs uppercase text-gray-600">
+      <tr><th class="px-3 py-2">Mécanicien</th><th class="px-3 py-2">Réparations</th><th class="px-3 py-2">Statut</th><th class="px-3 py-2 text-right">Heures</th></tr>
+    </thead>
+    <tbody>
+      <tr class="border-t border-gray-200"><td class="px-3 py-2 font-medium">Noé Bernard</td><td class="px-3 py-2">14</td><td class="px-3 py-2"><span class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">À jour</span></td><td class="px-3 py-2 text-right">96</td></tr>
+      <tr class="border-t border-gray-200"><td class="px-3 py-2 font-medium">Inès Robert</td><td class="px-3 py-2">11</td><td class="px-3 py-2"><span class="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-800">En retard</span></td><td class="px-3 py-2 text-right">81</td></tr>
+      <tr class="border-t border-gray-200"><td class="px-3 py-2 font-medium">Jules Petit</td><td class="px-3 py-2">6</td><td class="px-3 py-2"><span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">Congé</span></td><td class="px-3 py-2 text-right">40</td></tr>
+      <tr class="border-t-2 border-gray-300 font-semibold"><td class="px-3 py-2" colspan="3">Total</td><td class="px-3 py-2 text-right">217</td></tr>
+    </tbody>
+  </table>
+
+  <div class="mt-8 flex gap-6">
+    <div class="flex-1">
+      <h3 class="text-sm font-semibold text-gray-900">Points forts</h3>
+      <p class="mt-1 text-sm text-gray-700">Une équipe stable, des délais tenus pour les petites réparations.</p>
+    </div>
+    <div class="flex-1">
+      <h3 class="text-sm font-semibold text-gray-900">Points de vigilance</h3>
+      <p class="mt-1 text-sm text-gray-700">Les révisions complètes prennent du retard en fin de trimestre.</p>
+    </div>
+  </div>
+
+  <p class="mt-8 text-right text-xs text-gray-500">Document généré le 4 décembre 2026.</p>
+</body>
+</html>

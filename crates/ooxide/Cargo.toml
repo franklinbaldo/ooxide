@@ -1,0 +1,26 @@
+[package]
+name = "ooxide"
+description = "Editable DOCX from modern HTML and CSS."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+scraper.workspace = true
+zip.workspace = true
+serde.workspace = true
+ego-tree = "0.11.1"
+lightningcss = { version = "1.0.0-alpha.72", default-features = false }
+base64.workspace = true
+imagesize = "0.15.0"
+
+[dev-dependencies]
+zip = { version = "9.9", default-features = false, features = ["deflate"] }
+criterion = "0.8"
+roxmltree = "0.21.2"
+fastrand = "2.5.0"
+
+[[bench]]
+name = "render"
+harness = false

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Revue trimestrielle — Nébula Cloud</title>
+<link rel="stylesheet" href="tailwind.css">
+</head>
+<body class="font-sans text-[11px] leading-relaxed text-gray-700 antialiased">
+
+<!-- Cover band: gradient with a solid fallback, logo, badges -->
+<header class="rounded-2xl bg-brand-900 bg-linear-to-r from-brand-900 to-brand-700 px-7 py-6 text-white shadow-lg">
+  <div class="flex items-start justify-between gap-6">
+    <div class="flex items-center gap-3">
+      <svg class="size-10 text-brand-100" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" aria-label="Logo Nébula">
+        <circle cx="20" cy="20" r="16"/><path d="M8 26c8-10 16-10 24-2" stroke-linecap="round"/><circle cx="27" cy="13" r="3" fill="currentColor" stroke="none"/>
+      </svg>
+      <div>
+        <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-100">Nébula Cloud</p>
+        <h1 class="font-display text-[26px] leading-tight font-bold">Revue trimestrielle T3&nbsp;2026</h1>
+        <p class="mt-1 text-white/70">Disponibilité, incidents, coûts et feuille de route.</p>
+      </div>
+    </div>
+    <div class="shrink-0 text-right">
+      <span class="badge bg-emerald-400/20 text-emerald-100 ring-emerald-300/40">● Opérationnel</span>
+      <p class="mt-2 text-[10px] text-white/60">Publié le 4 décembre 2026<br>Version 2.1 — <span class="print:hidden">brouillon écran</span><span class="hidden print:inline">version imprimée</span></p>
+    </div>
+  </div>
+</header>
+
+<!-- KPI grid with icons, trends and a ring -->
+<section class="mt-6 grid grid-cols-4 gap-3">
+  <div class="card">
+    <p class="eyebrow">Disponibilité</p>
+    <p class="mt-1 text-2xl font-bold text-gray-900 tabular-nums">99,982<span class="text-sm font-medium text-gray-400">&thinsp;%</span></p>
+    <p class="mt-1 flex items-center gap-1 text-[10px] text-emerald-700"><svg class="size-3" viewBox="0 0 20 20" fill="currentColor"><path d="M10 3l6 8h-4v6H8v-6H4z"/></svg>+0,011 pt</p>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Incidents</p>
+    <p class="mt-1 text-2xl font-bold text-gray-900">7</p>
+    <p class="mt-1 flex items-center gap-1 text-[10px] text-red-600"><svg class="size-3" viewBox="0 0 20 20" fill="currentColor"><path d="M10 17l-6-8h4V3h4v6h4z"/></svg>+2 vs T2</p>
+  </div>
+  <div class="card">
+    <p class="eyebrow">MTTR</p>
+    <p class="mt-1 text-2xl font-bold text-gray-900">38<span class="text-sm font-medium text-gray-400"> min</span></p>
+    <p class="mt-1 text-[10px] text-gray-500">objectif&nbsp;≤&nbsp;45&nbsp;min</p>
+  </div>
+  <div class="card ring-2 ring-brand-500 ring-offset-2">
+    <p class="eyebrow">Coût / requête</p>
+    <p class="mt-1 text-2xl font-bold text-brand-700">0,41<span class="text-sm font-medium text-gray-400"> µ€</span></p>
+    <p class="mt-1 text-[10px] text-emerald-700">−17&nbsp;% sur un an</p>
+  </div>
+</section>
+
+<!-- Main + sidebar -->
+<div class="mt-6 grid grid-cols-[2fr_1fr] gap-6">
+  <main>
+    <h2 class="section-title"><span class="inline-block size-2 rounded-full bg-brand-500"></span>Synthèse</h2>
+    <p class="text-justify">Le trimestre a été marqué par la <strong class="font-semibold text-gray-900">migration du plan de contrôle</strong> vers la région <em>eu-west-3</em>, achevée <u>sans interruption</u> de service. Les coûts d’infrastructure baissent grâce au <mark class="rounded bg-amber-100 px-1 text-amber-900">regroupement des nœuds</mark>, tandis que deux incidents majeurs<sup><a href="#note-1" class="text-brand-600">1</a></sup> ont rappelé l’importance des <abbr title="Service Level Objectives">SLO</abbr>. L’ancienne API <s class="text-gray-400">v1</s> est retirée au profit de <code class="rounded bg-gray-100 px-1 font-mono text-[10px] text-pink-700">/v2/clusters</code>. Raccourci console&nbsp;: <kbd class="rounded border border-b-2 border-gray-300 bg-gray-50 px-1 font-mono text-[9px]">Ctrl</kbd>&nbsp;+&nbsp;<kbd class="rounded border border-b-2 border-gray-300 bg-gray-50 px-1 font-mono text-[9px]">K</kbd>. Formule de charge&nbsp;: C<sub>max</sub> = n·r<sup>2</sup>.</p>
+
+    <p class="mt-3 first-letter:float-left first-letter:mr-1 first-letter:font-display first-letter:text-3xl first-letter:text-brand-700">Côté produit, trois fonctionnalités ont été livrées et l’adoption du tableau de bord de coûts dépasse les attentes : 64&nbsp;% des comptes actifs l’ont ouvert au moins une fois. La documentation a été entièrement réécrite<sup><a href="#note-2" class="text-brand-600">2</a></sup>.</p>
+
+    <h3 class="mt-5 mb-2 text-[12px] font-semibold text-gray-900">Objectifs du trimestre</h3>
+    <ul class="list-disc space-y-1 pl-5 marker:text-brand-500">
+      <li>Atteindre <strong>99,98&nbsp;%</strong> de disponibilité mensuelle.
+        <ul class="mt-1 list-[circle] space-y-0.5 pl-5">
+          <li>par région, et non plus en moyenne globale ;</li>
+          <li>avec un budget d’erreur publié chaque lundi.
+            <ul class="mt-0.5 list-[square] pl-5"><li>tableau de bord partagé avec le support.</li></ul>
+          </li>
+        </ul>
+      </li>
+      <li>Réduire le temps de déploiement sous les <em>dix minutes</em>.</li>
+      <li class="text-gray-400 line-through">Ouvrir la région de Montréal (reportée).</li>
+    </ul>
+
+    <h3 class="mt-5 mb-2 text-[12px] font-semibold text-gray-900">Plan d’action</h3>
+    <ol class="list-decimal space-y-1 pl-5">
+      <li>Geler les changements majeurs pendant la migration.</li>
+      <li>Basculer le trafic par tranches&nbsp;:
+        <ol class="mt-1 list-[lower-alpha] pl-5">
+          <li>5&nbsp;% le lundi,</li><li>50&nbsp;% le mercredi,</li><li>100&nbsp;% le vendredi.</li>
+        </ol>
+      </li>
+      <li>Archiver l’ancien plan de contrôle.</li>
+    </ol>
+  </main>
+
+  <aside class="space-y-4">
+    <div class="rounded-xl border-l-4 border-brand-500 bg-brand-50 p-4">
+      <p class="eyebrow">En bref</p>
+      <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[10px]">
+        <dt class="font-medium text-gray-500">Clients</dt><dd class="text-right font-semibold text-gray-900">1&nbsp;284</dd>
+        <dt class="font-medium text-gray-500">Clusters</dt><dd class="text-right font-semibold text-gray-900">9&nbsp;730</dd>
+        <dt class="font-medium text-gray-500">Régions</dt><dd class="text-right font-semibold text-gray-900">6</dd>
+        <dt class="font-medium text-gray-500">Équipe</dt><dd class="text-right font-semibold text-gray-900">42 personnes</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <p class="eyebrow">Avancement</p>
+      <div class="mt-3 space-y-2.5 text-[10px]">
+        <div><div class="flex justify-between"><span>Migration</span><span class="font-semibold">100&nbsp;%</span></div><div class="mt-1 h-1.5 rounded-full bg-gray-100"><div class="h-1.5 w-full rounded-full bg-emerald-500"></div></div></div>
+        <div><div class="flex justify-between"><span>Documentation</span><span class="font-semibold">72&nbsp;%</span></div><div class="mt-1 h-1.5 rounded-full bg-gray-100"><div class="h-1.5 w-[72%] rounded-full bg-brand-500"></div></div></div>
+        <div><div class="flex justify-between"><span>Région Montréal</span><span class="font-semibold">15&nbsp;%</span></div><div class="mt-1 h-1.5 rounded-full bg-gray-100"><div class="h-1.5 w-[15%] rounded-full bg-amber-500"></div></div></div>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      <span class="badge bg-brand-50 text-brand-700 ring-brand-500/30">Kubernetes</span>
+      <span class="badge bg-sky-50 text-sky-700 ring-sky-600/20">Postgres</span>
+      <span class="badge bg-emerald-50 text-emerald-700 ring-emerald-600/20">Terraform</span>
+      <span class="badge bg-amber-50 text-amber-800 ring-amber-600/20">Rust</span>
+      <span class="badge bg-pink-50 text-pink-700 ring-pink-600/20">Observabilité</span>
+      <span class="badge bg-gray-50 text-gray-600 ring-gray-500/20">FinOps</span>
+    </div>
+  </aside>
+</div>
+
+<!-- Alerts -->
+<div class="mt-6 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
+  <svg class="size-5 shrink-0 text-amber-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg>
+  <div>
+    <p class="font-semibold">Fin de support de l’API v1 le 31 mars 2027</p>
+    <p class="mt-0.5 text-amber-800">Les appels restants (3&nbsp;% du trafic) recevront un en-tête <code class="font-mono text-[10px]">Deprecation</code> dès janvier.</p>
+  </div>
+</div>
+
+<figure class="mt-6 border-l-4 border-brand-500 pl-4">
+  <blockquote class="font-display text-[13px] italic leading-snug text-gray-800">« La fiabilité n’est pas une fonctionnalité qu’on ajoute&nbsp;: c’est la somme de mille petites décisions. »</blockquote>
+  <figcaption class="mt-1 text-[10px] text-gray-500">— Équipe SRE, rétrospective de septembre</figcaption>
+</figure>
+
+<!-- Complex table -->
+<h2 class="section-title break-before-page"><span class="inline-block size-2 rounded-full bg-brand-500"></span>Incidents du trimestre</h2>
+<table class="w-full border-collapse text-[10px]">
+  <caption class="caption-bottom pt-2 text-left text-[9px] text-gray-500">Durées en minutes. Les incidents P1 font l’objet d’un post-mortem public.</caption>
+  <thead>
+    <tr class="bg-gray-900 text-white">
+      <th rowspan="2" class="px-2 py-1.5 text-left font-semibold">Réf.</th>
+      <th rowspan="2" class="px-2 py-1.5 text-left font-semibold">Description</th>
+      <th colspan="2" class="border-b border-gray-700 px-2 py-1 font-semibold">Impact</th>
+      <th rowspan="2" class="px-2 py-1.5 text-right font-semibold">Durée</th>
+      <th rowspan="2" class="px-2 py-1.5 font-semibold">Statut</th>
+    </tr>
+    <tr class="bg-gray-800 text-[9px] text-gray-300 uppercase">
+      <th class="px-2 py-1 font-medium">Priorité</th>
+      <th class="px-2 py-1 font-medium">Régions</th>
+    </tr>
+  </thead>
+  <tbody class="divide-y divide-gray-200">
+    <tr class="odd:bg-white even:bg-gray-50">
+      <td class="px-2 py-1.5 font-mono text-gray-500">INC-201</td>
+      <td class="px-2 py-1.5"><span class="font-medium text-gray-900">Saturation du DNS interne</span><br><span class="text-gray-500">Cache négatif mal dimensionné après la migration.</span></td>
+      <td class="px-2 py-1.5 text-center"><span class="badge bg-red-50 text-red-700 ring-red-600/20">P1</span></td>
+      <td class="px-2 py-1.5 text-center">eu-west-3</td>
+      <td class="px-2 py-1.5 text-right tabular-nums">74</td>
+      <td class="px-2 py-1.5 text-center text-emerald-700">✔ Résolu</td>
+    </tr>
+    <tr class="odd:bg-white even:bg-gray-50">
+      <td class="px-2 py-1.5 font-mono text-gray-500">INC-207</td>
+      <td class="px-2 py-1.5"><span class="font-medium text-gray-900">Expiration d’un certificat</span><br><span class="text-gray-500">Renouvellement automatique bloqué par une règle de pare-feu.</span></td>
+      <td class="px-2 py-1.5 text-center"><span class="badge bg-red-50 text-red-700 ring-red-600/20">P1</span></td>
+      <td class="px-2 py-1.5 text-center">toutes</td>
+      <td class="px-2 py-1.5 text-right tabular-nums">41</td>
+      <td class="px-2 py-1.5 text-center text-emerald-700">✔ Résolu</td>
+    </tr>
+    <tr class="odd:bg-white even:bg-gray-50">
+      <td class="px-2 py-1.5 font-mono text-gray-500">INC-212</td>
+      <td class="px-2 py-1.5"><span class="font-medium text-gray-900">Latence du stockage objet</span></td>
+      <td class="px-2 py-1.5 text-center"><span class="badge bg-amber-50 text-amber-800 ring-amber-600/20">P2</span></td>
+      <td rowspan="2" class="bg-amber-50/60 px-2 py-1.5 text-center align-middle">us-east-1<br>us-west-2</td>
+      <td class="px-2 py-1.5 text-right tabular-nums">128</td>
+      <td class="px-2 py-1.5 text-center text-amber-700">◐ Suivi</td>
+    </tr>
+    <tr class="odd:bg-white even:bg-gray-50">
+      <td class="px-2 py-1.5 font-mono text-gray-500">INC-215</td>
+      <td class="px-2 py-1.5"><span class="font-medium text-gray-900">Files d’attente bloquées</span></td>
+      <td class="px-2 py-1.5 text-center"><span class="badge bg-amber-50 text-amber-800 ring-amber-600/20">P2</span></td>
+      <td class="px-2 py-1.5 text-right tabular-nums">22</td>
+      <td class="px-2 py-1.5 text-center text-emerald-700">✔ Résolu</td>
+    </tr>
+    <tr class="odd:bg-white even:bg-gray-50">
+      <td class="px-2 py-1.5 font-mono text-gray-500">INC-219</td>
+      <td class="px-2 py-1.5" colspan="3"><span class="font-medium text-gray-900">Trois alertes mineures regroupées</span> <span class="text-gray-500">(sans impact client)</span></td>
+      <td class="px-2 py-1.5 text-right tabular-nums">15</td>
+      <td class="px-2 py-1.5 text-center text-gray-500">— Clos</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr class="border-t-2 border-gray-900 font-semibold text-gray-900">
+      <td colspan="4" class="px-2 py-1.5 text-right">Total</td>
+      <td class="px-2 py-1.5 text-right tabular-nums">280</td>
+      <td></td>
+    </tr>
+  </tfoot>
+</table>
+
+<!-- Chart and timeline side by side -->
+<div class="mt-6 grid grid-cols-2 gap-6">
+  <div class="card break-inside-avoid">
+    <p class="eyebrow">Requêtes par mois (milliards)</p>
+    <svg class="mt-3 h-36 w-full" viewBox="0 0 300 150" font-family="Arial" font-size="9">
+      <line x1="30" y1="125" x2="295" y2="125" stroke="#d1d5db"/>
+      <g class="fill-brand-500">
+        <rect x="45" y="65" width="28" height="60" rx="3"/>
+        <rect x="90" y="52" width="28" height="73" rx="3"/>
+        <rect x="135" y="40" width="28" height="85" rx="3"/>
+        <rect x="180" y="45" width="28" height="80" rx="3"/>
+        <rect x="225" y="20" width="28" height="105" rx="3" class="fill-emerald-500"/>
+      </g>
+      <g fill="#6b7280" text-anchor="middle">
+        <text x="59" y="138">juin</text><text x="104" y="138">juil.</text><text x="149" y="138">août</text><text x="194" y="138">sept.</text><text x="239" y="138">oct.</text>
+      </g>
+      <text x="239" y="14" text-anchor="middle" fill="#047857" font-weight="bold">4,2</text>
+      <polyline points="59,60 104,48 149,36 194,41 239,16" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>
+    </svg>
+  </div>
+
+  <div class="card break-inside-avoid">
+    <p class="eyebrow">Chronologie de la migration</p>
+    <ol class="relative mt-3 space-y-3 border-l-2 border-brand-100 pl-4">
+      <li><p class="text-[10px] font-semibold text-brand-600">2 juillet</p><p class="font-medium text-gray-900">Lancement du projet</p><p class="text-gray-500">Inventaire de 214 services.</p></li>
+      <li><p class="text-[10px] font-semibold text-brand-600">18 août</p><p class="font-medium text-gray-900">Bascule de 50&nbsp;% du trafic</p></li>
+      <li><p class="text-[10px] font-semibold text-brand-600">12 septembre</p><p class="font-medium text-gray-900">Fin de migration <span class="badge bg-emerald-50 text-emerald-700 ring-emerald-600/20">jalon</span></p></li>
+    </ol>
+  </div>
+</div>
+
+<!-- Code block -->
+<h2 class="section-title"><span class="inline-block size-2 rounded-full bg-brand-500"></span>Configuration retenue</h2>
+<pre class="overflow-x-auto rounded-lg bg-gray-900 p-4 font-mono text-[9.5px] leading-snug text-gray-100"><span class="text-pink-400">apiVersion</span>: nebula/v2
+<span class="text-pink-400">kind</span>: Cluster
+<span class="text-pink-400">spec</span>:
+  <span class="text-pink-400">region</span>: <span class="text-emerald-300">"eu-west-3"</span>
+  <span class="text-pink-400">nodes</span>: { <span class="text-sky-300">min</span>: 3, <span class="text-sky-300">max</span>: 12 }   <span class="text-gray-500"># autoscaling &lt;= 4x</span>
+  <span class="text-pink-400">backup</span>: true</pre>
+
+<!-- Dark section with opacity -->
+<section class="mt-6 rounded-xl bg-slate-900 p-5 text-white">
+  <div class="grid grid-cols-3 divide-x divide-white/10 text-center">
+    <div class="px-3"><p class="text-2xl font-bold">214</p><p class="text-[10px] text-white/60">services migrés</p></div>
+    <div class="px-3"><p class="text-2xl font-bold text-emerald-400">0</p><p class="text-[10px] text-white/60">minute d’interruption</p></div>
+    <div class="px-3"><p class="text-2xl font-bold">−31&nbsp;%</p><p class="text-[10px] text-white/60">latence p99</p></div>
+  </div>
+</section>
+
+<!-- International text -->
+<div class="mt-6 grid grid-cols-2 gap-4 text-[10px]">
+  <p class="rounded border border-gray-200 p-3"><span class="font-semibold">Deutsch&nbsp;:</span> Größenänderung der Knoten ohne Ausfallzeit — „straße“. <span class="font-semibold">日本語&nbsp;:</span> 移行は完了しました。 😀🚀</p>
+  <p dir="rtl" lang="ar" class="rounded border border-gray-200 p-3 text-right">اكتملت عملية الترحيل دون أي انقطاع في الخدمة.</p>
+</div>
+
+<!-- Sign-off form -->
+<h2 class="section-title break-inside-avoid"><span class="inline-block size-2 rounded-full bg-brand-500"></span>Validation</h2>
+<form class="grid grid-cols-2 gap-x-6 gap-y-3 text-[10px]">
+  <label class="block"><span class="font-medium text-gray-900">Responsable</span><input type="text" value="Jeanne Exemple" class="mt-1 block w-full rounded border border-gray-300 px-2 py-1"></label>
+  <label class="block"><span class="font-medium text-gray-900">Date</span><input type="text" placeholder="jj/mm/aaaa" class="mt-1 block w-full rounded border border-gray-300 px-2 py-1"></label>
+  <label class="flex items-center gap-2"><input type="checkbox" checked> Rapport relu par l’équipe SRE</label>
+  <label class="flex items-center gap-2"><input type="checkbox"> Diffusion externe autorisée</label>
+</form>
+
+<!-- Footnotes -->
+<ol class="footnotes mt-8 list-none border-t border-gray-200 pt-2 text-[9px] text-gray-500">
+  <li id="note-1">Incidents INC-201 et INC-207, détaillés page suivante. <a href="https://status.example.com/history" class="text-brand-600 underline decoration-dotted">Historique public</a>.</li>
+  <li id="note-2">Disponible sur <a href="https://docs.example.com" class="text-brand-600 underline">docs.example.com</a>.</li>
+</ol>
+
+<p class="mt-6 text-center text-[9px] tracking-wide text-gray-400 uppercase">Document de démonstration — toutes les données sont fictives</p>
+</body>
+</html>

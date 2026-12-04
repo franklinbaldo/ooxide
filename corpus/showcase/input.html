@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Revue trimestrielle — Nébula Cloud</title>
+<style>
+/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@layer properties {
+  @supports (((-webkit-hyphens: none)) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color: rgb(from red r g b)))) {
+    *, :before, :after, ::backdrop {
+      --tw-space-y-reverse: 0;
+      --tw-divide-x-reverse: 0;
+      --tw-border-style: solid;
+      --tw-divide-y-reverse: 0;
+      --tw-gradient-position: initial;
+      --tw-gradient-from: #0000;
+      --tw-gradient-via: #0000;
+      --tw-gradient-to: #0000;
+      --tw-gradient-stops: initial;
+      --tw-gradient-via-stops: initial;
+      --tw-gradient-from-position: 0%;
+      --tw-gradient-via-position: 50%;
+      --tw-gradient-to-position: 100%;
+      --tw-leading: initial;
+      --tw-font-weight: initial;
+      --tw-tracking: initial;
+      --tw-ordinal: initial;
+      --tw-slashed-zero: initial;
+      --tw-numeric-figure: initial;
+      --tw-numeric-spacing: initial;
+      --tw-numeric-fraction: initial;
+      --tw-shadow: 0 0 #0000;
+      --tw-shadow-color: initial;
+      --tw-shadow-alpha: 100%;
+      --tw-inset-shadow: 0 0 #0000;
+      --tw-inset-shadow-color: initial;
+      --tw-inset-shadow-alpha: 100%;
+      --tw-ring-color: initial;
+      --tw-ring-shadow: 0 0 #0000;
+      --tw-inset-ring-color: initial;
+      --tw-inset-ring-shadow: 0 0 #0000;
+      --tw-ring-inset: initial;
+      --tw-ring-offset-width: 0px;
+      --tw-ring-offset-color: #fff;
+      --tw-ring-offset-shadow: 0 0 #0000;
+    }
+  }
+}
+
+@layer theme {
+  :root, :host {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+      "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+      "Segoe UI Symbol", "Noto Color Emoji";
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+      "Courier New", monospace;
+    --color-red-50: oklch(97.1% .013 17.38);
+    --color-red-600: oklch(57.7% .245 27.325);
+    --color-red-700: oklch(50.5% .213 27.518);
+    --color-amber-50: oklch(98.7% .022 95.277);
+    --color-amber-100: oklch(96.2% .059 95.617);
+    --color-amber-200: oklch(92.4% .12 95.746);
+    --color-amber-500: oklch(76.9% .188 70.08);
+    --color-amber-600: oklch(66.6% .179 58.318);
+    --color-amber-700: oklch(55.5% .163 48.998);
+    --color-amber-800: oklch(47.3% .137 46.201);
+    --color-amber-900: oklch(41.4% .112 45.904);
+    --color-emerald-50: oklch(97.9% .021 166.113);
+    --color-emerald-100: oklch(95% .052 163.051);
+    --color-emerald-300: oklch(84.5% .143 164.978);
+    --color-emerald-400: oklch(76.5% .177 163.223);
+    --color-emerald-500: oklch(69.6% .17 162.48);
+    --color-emerald-600: oklch(59.6% .145 163.225);
+    --color-emerald-700: oklch(50.8% .118 165.612);
+    --color-sky-50: oklch(97.7% .013 236.62);
+    --color-sky-300: oklch(82.8% .111 230.318);
+    --color-sky-600: oklch(58.8% .158 241.966);
+    --color-sky-700: oklch(50% .134 242.749);
+    --color-pink-50: oklch(97.1% .014 343.198);
+    --color-pink-400: oklch(71.8% .202 349.761);
+    --color-pink-600: oklch(59.2% .249 .584);
+    --color-pink-700: oklch(52.5% .223 3.958);
+    --color-slate-900: oklch(20.8% .042 265.755);
+    --color-gray-50: oklch(98.5% .002 247.839);
+    --color-gray-100: oklch(96.7% .003 264.542);
+    --color-gray-200: oklch(92.8% .006 264.531);
+    --color-gray-300: oklch(87.2% .01 258.338);
+    --color-gray-400: oklch(70.7% .022 261.325);
+    --color-gray-500: oklch(55.1% .027 264.364);
+    --color-gray-600: oklch(44.6% .03 256.802);
+    --color-gray-700: oklch(37.3% .034 259.733);
+    --color-gray-800: oklch(27.8% .033 256.848);
+    --color-gray-900: oklch(21% .034 264.665);
+    --color-white: #fff;
+    --spacing: .25rem;
+    --text-sm: .875rem;
+    --text-sm--line-height: calc(1.25 / .875);
+    --text-base: 1rem;
+    --text-base--line-height: calc(1.5 / 1);
+    --text-2xl: 1.5rem;
+    --text-2xl--line-height: calc(2 / 1.5);
+    --text-3xl: 1.875rem;
+    --text-3xl--line-height: calc(2.25 / 1.875);
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --tracking-wide: .025em;
+    --leading-tight: 1.25;
+    --leading-snug: 1.375;
+    --leading-relaxed: 1.625;
+    --radius-lg: .5rem;
+    --radius-xl: .75rem;
+    --radius-2xl: 1rem;
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+    --color-brand-50: oklch(97% .02 285);
+    --color-brand-100: oklch(94% .04 285);
+    --color-brand-500: oklch(58% .2 285);
+    --color-brand-600: oklch(51% .22 285);
+    --color-brand-700: oklch(45% .2 285);
+    --color-brand-900: oklch(29% .12 285);
+    --font-display: Georgia, "Times New Roman", serif;
+  }
+}
+
+@layer base {
+  *, :after, :before, ::backdrop {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+
+  ::file-selector-button {
+    box-sizing: border-box;
+    border: 0 solid;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, :host {
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    line-height: 1.5;
+    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    -webkit-text-decoration: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+
+  b, strong {
+    font-weight: bolder;
+  }
+
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+
+  small {
+    font-size: 80%;
+  }
+
+  sub, sup {
+    vertical-align: baseline;
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+  }
+
+  sub {
+    bottom: -.25em;
+  }
+
+  sup {
+    top: -.5em;
+  }
+
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+
+  :-moz-focusring:where(:not(iframe)) {
+    outline: auto;
+  }
+
+  progress {
+    vertical-align: baseline;
+  }
+
+  summary {
+    display: list-item;
+  }
+
+  ol, ul, menu {
+    list-style: none;
+  }
+
+  img, svg, video, canvas, audio, iframe, embed, object {
+    vertical-align: middle;
+    display: block;
+  }
+
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  button, input, select, optgroup, textarea {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    opacity: 1;
+    background-color: #0000;
+    border-radius: 0;
+  }
+
+  ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    opacity: 1;
+    background-color: #0000;
+    border-radius: 0;
+  }
+
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+
+  ::placeholder {
+    opacity: 1;
+  }
+
+  @supports (not ((-webkit-appearance: -apple-pay-button))) or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentColor;
+    }
+
+    @supports (color: color-mix(in lab, red, red)) {
+      ::placeholder {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+
+  ::-webkit-datetime-edit {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-year-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-month-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-day-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-hour-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-minute-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-second-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-millisecond-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+
+  ::-webkit-calendar-picker-indicator {
+    line-height: 1;
+  }
+
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+
+  button, input:where([type="button"], [type="reset"], [type="submit"]) {
+    appearance: button;
+  }
+
+  ::file-selector-button {
+    appearance: button;
+  }
+
+  ::-webkit-inner-spin-button {
+    height: auto;
+  }
+
+  ::-webkit-outer-spin-button {
+    height: auto;
+  }
+
+  [hidden]:where(:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .card {
+    border-radius: var(--radius-xl);
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+    border-color: var(--color-gray-200);
+    background-color: var(--color-white);
+    padding: calc(var(--spacing) * 5);
+    --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, #0000001a), 0 1px 2px -1px var(--tw-shadow-color, #0000001a);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .eyebrow {
+    --tw-font-weight: var(--font-weight-semibold);
+    font-size: 10px;
+    font-weight: var(--font-weight-semibold);
+    --tw-tracking: .14em;
+    letter-spacing: .14em;
+    color: var(--color-brand-600);
+    text-transform: uppercase;
+  }
+
+  .badge {
+    align-items: center;
+    gap: var(--spacing);
+    padding-inline: calc(var(--spacing) * 2);
+    padding-block: calc(var(--spacing) * .5);
+    --tw-font-weight: var(--font-weight-medium);
+    font-size: 10px;
+    font-weight: var(--font-weight-medium);
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --tw-ring-inset: inset;
+    border-radius: 2147483647px;
+    display: inline-flex;
+  }
+
+  .section-title {
+    margin-top: calc(var(--spacing) * 8);
+    margin-bottom: calc(var(--spacing) * 3);
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 1px;
+    border-color: var(--color-gray-200);
+    padding-bottom: calc(var(--spacing) * 1.5);
+    font-size: var(--text-base);
+    line-height: var(--tw-leading, var(--text-base--line-height));
+    --tw-font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-gray-900);
+    display: flex;
+  }
+}
+
+@layer utilities {
+  .relative {
+    position: relative;
+  }
+
+  .mt-0\.5 {
+    margin-top: calc(var(--spacing) * .5);
+  }
+
+  .mt-1 {
+    margin-top: var(--spacing);
+  }
+
+  .mt-2 {
+    margin-top: calc(var(--spacing) * 2);
+  }
+
+  .mt-3 {
+    margin-top: calc(var(--spacing) * 3);
+  }
+
+  .mt-5 {
+    margin-top: calc(var(--spacing) * 5);
+  }
+
+  .mt-6 {
+    margin-top: calc(var(--spacing) * 6);
+  }
+
+  .mt-8 {
+    margin-top: calc(var(--spacing) * 8);
+  }
+
+  .mb-2 {
+    margin-bottom: calc(var(--spacing) * 2);
+  }
+
+  .block {
+    display: block;
+  }
+
+  .flex {
+    display: flex;
+  }
+
+  .grid {
+    display: grid;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  .inline-block {
+    display: inline-block;
+  }
+
+  .table {
+    display: table;
+  }
+
+  .size-2 {
+    width: calc(var(--spacing) * 2);
+    height: calc(var(--spacing) * 2);
+  }
+
+  .size-3 {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+  }
+
+  .size-5 {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+  }
+
+  .size-10 {
+    width: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 10);
+  }
+
+  .h-1\.5 {
+    height: calc(var(--spacing) * 1.5);
+  }
+
+  .h-36 {
+    height: calc(var(--spacing) * 36);
+  }
+
+  .w-\[15\%\] {
+    width: 15%;
+  }
+
+  .w-\[72\%\] {
+    width: 72%;
+  }
+
+  .w-full {
+    width: 100%;
+  }
+
+  .shrink-0 {
+    flex-shrink: 0;
+  }
+
+  .caption-bottom {
+    caption-side: bottom;
+  }
+
+  .border-collapse {
+    border-collapse: collapse;
+  }
+
+  .list-\[circle\] {
+    list-style-type: circle;
+  }
+
+  .list-\[lower-alpha\] {
+    list-style-type: lower-alpha;
+  }
+
+  .list-\[square\] {
+    list-style-type: square;
+  }
+
+  .list-decimal {
+    list-style-type: decimal;
+  }
+
+  .list-disc {
+    list-style-type: disc;
+  }
+
+  .list-none {
+    list-style-type: none;
+  }
+
+  .break-before-page {
+    break-before: page;
+  }
+
+  .break-inside-avoid {
+    break-inside: avoid;
+  }
+
+  .grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .grid-cols-\[2fr_1fr\] {
+    grid-template-columns: 2fr 1fr;
+  }
+
+  .grid-cols-\[auto_1fr\] {
+    grid-template-columns: auto 1fr;
+  }
+
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+
+  .items-center {
+    align-items: center;
+  }
+
+  .items-start {
+    align-items: flex-start;
+  }
+
+  .justify-between {
+    justify-content: space-between;
+  }
+
+  .gap-1 {
+    gap: var(--spacing);
+  }
+
+  .gap-1\.5 {
+    gap: calc(var(--spacing) * 1.5);
+  }
+
+  .gap-2 {
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .gap-3 {
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .gap-4 {
+    gap: calc(var(--spacing) * 4);
+  }
+
+  .gap-6 {
+    gap: calc(var(--spacing) * 6);
+  }
+
+  :where(.space-y-0\.5 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * .5) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * .5) * calc(1 - var(--tw-space-y-reverse)));
+  }
+
+  :where(.space-y-1 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(var(--spacing) * var(--tw-space-y-reverse));
+    margin-block-end: calc(var(--spacing) * calc(1 - var(--tw-space-y-reverse)));
+  }
+
+  :where(.space-y-2\.5 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 2.5) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 2.5) * calc(1 - var(--tw-space-y-reverse)));
+  }
+
+  :where(.space-y-3 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 3) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse)));
+  }
+
+  :where(.space-y-4 > :not(:last-child)) {
+    --tw-space-y-reverse: 0;
+    margin-block-start: calc(calc(var(--spacing) * 4) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--tw-space-y-reverse)));
+  }
+
+  .gap-x-3 {
+    column-gap: calc(var(--spacing) * 3);
+  }
+
+  .gap-x-6 {
+    column-gap: calc(var(--spacing) * 6);
+  }
+
+  .gap-y-1 {
+    row-gap: var(--spacing);
+  }
+
+  .gap-y-3 {
+    row-gap: calc(var(--spacing) * 3);
+  }
+
+  :where(.divide-x > :not(:last-child)) {
+    --tw-divide-x-reverse: 0;
+    border-inline-style: var(--tw-border-style);
+    border-inline-start-width: calc(1px * var(--tw-divide-x-reverse));
+    border-inline-end-width: calc(1px * calc(1 - var(--tw-divide-x-reverse)));
+  }
+
+  :where(.divide-y > :not(:last-child)) {
+    --tw-divide-y-reverse: 0;
+    border-bottom-style: var(--tw-border-style);
+    border-top-style: var(--tw-border-style);
+    border-top-width: calc(1px * var(--tw-divide-y-reverse));
+    border-bottom-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
+  }
+
+  :where(.divide-gray-200 > :not(:last-child)) {
+    border-color: var(--color-gray-200);
+  }
+
+  :where(.divide-white\/10 > :not(:last-child)) {
+    border-color: #ffffff1a;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    :where(.divide-white\/10 > :not(:last-child)) {
+      border-color: color-mix(in oklab, var(--color-white) 10%, transparent);
+    }
+  }
+
+  .overflow-x-auto {
+    overflow-x: auto;
+  }
+
+  .rounded {
+    border-radius: .25rem;
+  }
+
+  .rounded-2xl {
+    border-radius: var(--radius-2xl);
+  }
+
+  .rounded-full {
+    border-radius: 2147483647px;
+  }
+
+  .rounded-lg {
+    border-radius: var(--radius-lg);
+  }
+
+  .rounded-xl {
+    border-radius: var(--radius-xl);
+  }
+
+  .border {
+    border-style: var(--tw-border-style);
+    border-width: 1px;
+  }
+
+  .border-t {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 1px;
+  }
+
+  .border-t-2 {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 2px;
+  }
+
+  .border-b {
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 1px;
+  }
+
+  .border-b-2 {
+    border-bottom-style: var(--tw-border-style);
+    border-bottom-width: 2px;
+  }
+
+  .border-l-2 {
+    border-left-style: var(--tw-border-style);
+    border-left-width: 2px;
+  }
+
+  .border-l-4 {
+    border-left-style: var(--tw-border-style);
+    border-left-width: 4px;
+  }
+
+  .border-amber-200 {
+    border-color: var(--color-amber-200);
+  }
+
+  .border-brand-100 {
+    border-color: var(--color-brand-100);
+  }
+
+  .border-brand-500 {
+    border-color: var(--color-brand-500);
+  }
+
+  .border-gray-200 {
+    border-color: var(--color-gray-200);
+  }
+
+  .border-gray-300 {
+    border-color: var(--color-gray-300);
+  }
+
+  .border-gray-700 {
+    border-color: var(--color-gray-700);
+  }
+
+  .border-gray-900 {
+    border-color: var(--color-gray-900);
+  }
+
+  .bg-amber-50 {
+    background-color: var(--color-amber-50);
+  }
+
+  .bg-amber-50\/60 {
+    background-color: #fffbeb99;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-amber-50\/60 {
+      background-color: color-mix(in oklab, var(--color-amber-50) 60%, transparent);
+    }
+  }
+
+  .bg-amber-100 {
+    background-color: var(--color-amber-100);
+  }
+
+  .bg-amber-500 {
+    background-color: var(--color-amber-500);
+  }
+
+  .bg-brand-50 {
+    background-color: var(--color-brand-50);
+  }
+
+  .bg-brand-500 {
+    background-color: var(--color-brand-500);
+  }
+
+  .bg-brand-900 {
+    background-color: var(--color-brand-900);
+  }
+
+  .bg-emerald-50 {
+    background-color: var(--color-emerald-50);
+  }
+
+  .bg-emerald-400\/20 {
+    background-color: #00d29433;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-emerald-400\/20 {
+      background-color: color-mix(in oklab, var(--color-emerald-400) 20%, transparent);
+    }
+  }
+
+  .bg-emerald-500 {
+    background-color: var(--color-emerald-500);
+  }
+
+  .bg-gray-50 {
+    background-color: var(--color-gray-50);
+  }
+
+  .bg-gray-100 {
+    background-color: var(--color-gray-100);
+  }
+
+  .bg-gray-800 {
+    background-color: var(--color-gray-800);
+  }
+
+  .bg-gray-900 {
+    background-color: var(--color-gray-900);
+  }
+
+  .bg-pink-50 {
+    background-color: var(--color-pink-50);
+  }
+
+  .bg-red-50 {
+    background-color: var(--color-red-50);
+  }
+
+  .bg-sky-50 {
+    background-color: var(--color-sky-50);
+  }
+
+  .bg-slate-900 {
+    background-color: var(--color-slate-900);
+  }
+
+  .bg-linear-to-r {
+    --tw-gradient-position: to right;
+  }
+
+  @supports (background-image: linear-gradient(in lab, red, red)) {
+    .bg-linear-to-r {
+      --tw-gradient-position: to right in oklab;
+    }
+  }
+
+  .bg-linear-to-r {
+    background-image: linear-gradient(var(--tw-gradient-stops));
+  }
+
+  .from-brand-900 {
+    --tw-gradient-from: var(--color-brand-900);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+
+  .to-brand-700 {
+    --tw-gradient-to: var(--color-brand-700);
+    --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+
+  .fill-brand-500 {
+    fill: var(--color-brand-500);
+  }
+
+  .fill-emerald-500 {
+    fill: var(--color-emerald-500);
+  }
+
+  .p-3 {
+    padding: calc(var(--spacing) * 3);
+  }
+
+  .p-4 {
+    padding: calc(var(--spacing) * 4);
+  }
+
+  .p-5 {
+    padding: calc(var(--spacing) * 5);
+  }
+
+  .px-1 {
+    padding-inline: var(--spacing);
+  }
+
+  .px-2 {
+    padding-inline: calc(var(--spacing) * 2);
+  }
+
+  .px-3 {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+
+  .px-7 {
+    padding-inline: calc(var(--spacing) * 7);
+  }
+
+  .py-1 {
+    padding-block: var(--spacing);
+  }
+
+  .py-1\.5 {
+    padding-block: calc(var(--spacing) * 1.5);
+  }
+
+  .py-6 {
+    padding-block: calc(var(--spacing) * 6);
+  }
+
+  .pt-2 {
+    padding-top: calc(var(--spacing) * 2);
+  }
+
+  .pl-4 {
+    padding-left: calc(var(--spacing) * 4);
+  }
+
+  .pl-5 {
+    padding-left: calc(var(--spacing) * 5);
+  }
+
+  .text-center {
+    text-align: center;
+  }
+
+  .text-justify {
+    text-align: justify;
+  }
+
+  .text-left {
+    text-align: left;
+  }
+
+  .text-right {
+    text-align: right;
+  }
+
+  .align-middle {
+    vertical-align: middle;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .font-sans {
+    font-family: var(--font-sans);
+  }
+
+  .text-2xl {
+    font-size: var(--text-2xl);
+    line-height: var(--tw-leading, var(--text-2xl--line-height));
+  }
+
+  .text-sm {
+    font-size: var(--text-sm);
+    line-height: var(--tw-leading, var(--text-sm--line-height));
+  }
+
+  .text-\[9\.5px\] {
+    font-size: 9.5px;
+  }
+
+  .text-\[9px\] {
+    font-size: 9px;
+  }
+
+  .text-\[10px\] {
+    font-size: 10px;
+  }
+
+  .text-\[11px\] {
+    font-size: 11px;
+  }
+
+  .text-\[12px\] {
+    font-size: 12px;
+  }
+
+  .text-\[13px\] {
+    font-size: 13px;
+  }
+
+  .text-\[26px\] {
+    font-size: 26px;
+  }
+
+  .leading-relaxed {
+    --tw-leading: var(--leading-relaxed);
+    line-height: var(--leading-relaxed);
+  }
+
+  .leading-snug {
+    --tw-leading: var(--leading-snug);
+    line-height: var(--leading-snug);
+  }
+
+  .leading-tight {
+    --tw-leading: var(--leading-tight);
+    line-height: var(--leading-tight);
+  }
+
+  .font-bold {
+    --tw-font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .font-medium {
+    --tw-font-weight: var(--font-weight-medium);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .font-semibold {
+    --tw-font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .tracking-\[0\.2em\] {
+    --tw-tracking: .2em;
+    letter-spacing: .2em;
+  }
+
+  .tracking-wide {
+    --tw-tracking: var(--tracking-wide);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .text-amber-500 {
+    color: var(--color-amber-500);
+  }
+
+  .text-amber-700 {
+    color: var(--color-amber-700);
+  }
+
+  .text-amber-800 {
+    color: var(--color-amber-800);
+  }
+
+  .text-amber-900 {
+    color: var(--color-amber-900);
+  }
+
+  .text-brand-100 {
+    color: var(--color-brand-100);
+  }
+
+  .text-brand-600 {
+    color: var(--color-brand-600);
+  }
+
+  .text-brand-700 {
+    color: var(--color-brand-700);
+  }
+
+  .text-emerald-100 {
+    color: var(--color-emerald-100);
+  }
+
+  .text-emerald-300 {
+    color: var(--color-emerald-300);
+  }
+
+  .text-emerald-400 {
+    color: var(--color-emerald-400);
+  }
+
+  .text-emerald-700 {
+    color: var(--color-emerald-700);
+  }
+
+  .text-gray-100 {
+    color: var(--color-gray-100);
+  }
+
+  .text-gray-300 {
+    color: var(--color-gray-300);
+  }
+
+  .text-gray-400 {
+    color: var(--color-gray-400);
+  }
+
+  .text-gray-500 {
+    color: var(--color-gray-500);
+  }
+
+  .text-gray-600 {
+    color: var(--color-gray-600);
+  }
+
+  .text-gray-700 {
+    color: var(--color-gray-700);
+  }
+
+  .text-gray-800 {
+    color: var(--color-gray-800);
+  }
+
+  .text-gray-900 {
+    color: var(--color-gray-900);
+  }
+
+  .text-pink-400 {
+    color: var(--color-pink-400);
+  }
+
+  .text-pink-700 {
+    color: var(--color-pink-700);
+  }
+
+  .text-red-600 {
+    color: var(--color-red-600);
+  }
+
+  .text-red-700 {
+    color: var(--color-red-700);
+  }
+
+  .text-sky-300 {
+    color: var(--color-sky-300);
+  }
+
+  .text-sky-700 {
+    color: var(--color-sky-700);
+  }
+
+  .text-white {
+    color: var(--color-white);
+  }
+
+  .text-white\/60 {
+    color: #fff9;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .text-white\/60 {
+      color: color-mix(in oklab, var(--color-white) 60%, transparent);
+    }
+  }
+
+  .text-white\/70 {
+    color: #ffffffb3;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .text-white\/70 {
+      color: color-mix(in oklab, var(--color-white) 70%, transparent);
+    }
+  }
+
+  .uppercase {
+    text-transform: uppercase;
+  }
+
+  .italic {
+    font-style: italic;
+  }
+
+  .tabular-nums {
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, );
+  }
+
+  .line-through {
+    text-decoration-line: line-through;
+  }
+
+  .underline {
+    text-decoration-line: underline;
+  }
+
+  .decoration-dotted {
+    text-decoration-style: dotted;
+  }
+
+  .antialiased {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .shadow-lg {
+    --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, #0000001a), 0 4px 6px -4px var(--tw-shadow-color, #0000001a);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring-2 {
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  }
+
+  .ring-amber-600\/20 {
+    --tw-ring-color: #dd740033;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-amber-600\/20 {
+      --tw-ring-color: color-mix(in oklab, var(--color-amber-600) 20%, transparent);
+    }
+  }
+
+  .ring-brand-500 {
+    --tw-ring-color: var(--color-brand-500);
+  }
+
+  .ring-brand-500\/30 {
+    --tw-ring-color: #735fe94d;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-brand-500\/30 {
+      --tw-ring-color: color-mix(in oklab, var(--color-brand-500) 30%, transparent);
+    }
+  }
+
+  .ring-emerald-300\/40 {
+    --tw-ring-color: #5ee9b566;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-emerald-300\/40 {
+      --tw-ring-color: color-mix(in oklab, var(--color-emerald-300) 40%, transparent);
+    }
+  }
+
+  .ring-emerald-600\/20 {
+    --tw-ring-color: #00976733;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-emerald-600\/20 {
+      --tw-ring-color: color-mix(in oklab, var(--color-emerald-600) 20%, transparent);
+    }
+  }
+
+  .ring-gray-500\/20 {
+    --tw-ring-color: #6a728233;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-gray-500\/20 {
+      --tw-ring-color: color-mix(in oklab, var(--color-gray-500) 20%, transparent);
+    }
+  }
+
+  .ring-pink-600\/20 {
+    --tw-ring-color: #e3007633;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-pink-600\/20 {
+      --tw-ring-color: color-mix(in oklab, var(--color-pink-600) 20%, transparent);
+    }
+  }
+
+  .ring-red-600\/20 {
+    --tw-ring-color: #e4001433;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-red-600\/20 {
+      --tw-ring-color: color-mix(in oklab, var(--color-red-600) 20%, transparent);
+    }
+  }
+
+  .ring-sky-600\/20 {
+    --tw-ring-color: #0084cc33;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .ring-sky-600\/20 {
+      --tw-ring-color: color-mix(in oklab, var(--color-sky-600) 20%, transparent);
+    }
+  }
+
+  .ring-offset-2 {
+    --tw-ring-offset-width: 2px;
+    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  }
+
+  .first-letter\:float-left:first-letter {
+    float: left;
+  }
+
+  .first-letter\:mr-1:first-letter {
+    margin-right: var(--spacing);
+  }
+
+  .first-letter\:font-display:first-letter {
+    font-family: var(--font-display);
+  }
+
+  .first-letter\:text-3xl:first-letter {
+    font-size: var(--text-3xl);
+    line-height: var(--tw-leading, var(--text-3xl--line-height));
+  }
+
+  .first-letter\:text-brand-700:first-letter {
+    color: var(--color-brand-700);
+  }
+
+  .marker\:text-brand-500 ::marker {
+    color: var(--color-brand-500);
+  }
+
+  .marker\:text-brand-500::marker {
+    color: var(--color-brand-500);
+  }
+
+  .marker\:text-brand-500 ::-webkit-details-marker {
+    color: var(--color-brand-500);
+  }
+
+  .marker\:text-brand-500::-webkit-details-marker {
+    color: var(--color-brand-500);
+  }
+
+  .odd\:bg-white:nth-child(odd) {
+    background-color: var(--color-white);
+  }
+
+  .even\:bg-gray-50:nth-child(2n) {
+    background-color: var(--color-gray-50);
+  }
+
+  @media print {
+    .print\:hidden {
+      display: none;
+    }
+
+    .print\:inline {
+      display: inline;
+    }
+  }
+}
+
+@page {
+  size: A4;
+  margin: 16mm 14mm 20mm;
+
+  @top-left {
+    content: "Nébula Cloud · Revue trimestrielle";
+    font-size: 8px;
+    color: #6b7280;
+  }
+
+  @top-right {
+    content: "Confidentiel — démo ooxide";
+    font-size: 8px;
+    color: #b91c1c;
+  }
+
+  @bottom-center {
+    content: "Page " counter(page) " / " counter(pages);
+    font-size: 8px;
+    color: #6b7280;
+  }
+}
+
+.footnotes {
+  counter-reset: note;
+}
+
+.footnotes li:before {
+  counter-increment: note;
+  content: "[" counter(note) "] ";
+  color: var(--color-brand-600);
+  font-weight: 600;
+}
+
+@property --tw-space-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-divide-x-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+
+@property --tw-divide-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-gradient-position {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-gradient-from {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+
+@property --tw-gradient-via {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+
+@property --tw-gradient-to {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+
+@property --tw-gradient-stops {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-gradient-via-stops {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-gradient-from-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --tw-gradient-via-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 50%;
+}
+
+@property --tw-gradient-to-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --tw-leading {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-font-weight {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-tracking {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-ordinal {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-slashed-zero {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-numeric-figure {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-numeric-spacing {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-numeric-fraction {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-shadow-color {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --tw-inset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-inset-shadow-color {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-inset-shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --tw-ring-color {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-inset-ring-color {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-inset-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --tw-ring-inset {
+  syntax: "*";
+  inherits: false
+}
+
+@property --tw-ring-offset-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --tw-ring-offset-color {
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+
+@property --tw-ring-offset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+</style>
+</head>
+<body class="font-sans text-[11px] leading-relaxed text-gray-700 antialiased">
+
+<!-- Cover band: gradient with a solid fallback, logo, badges -->
+<header class="rounded-2xl bg-brand-900 bg-linear-to-r from-brand-900 to-brand-700 px-7 py-6 text-white shadow-lg">
+  <div class="flex items-start justify-between gap-6">
+    <div class="flex items-center gap-3">
+      <svg class="size-10 text-brand-100" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" aria-label="Logo Nébula">
+        <circle cx="20" cy="20" r="16"/><path d="M8 26c8-10 16-10 24-2" stroke-linecap="round"/><circle cx="27" cy="13" r="3" fill="currentColor" stroke="none"/>
+      </svg>
+      <div>
+        <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-100">Nébula Cloud</p>
+        <h1 class="font-display text-[26px] leading-tight font-bold">Revue trimestrielle T3&nbsp;2026</h1>
+        <p class="mt-1 text-white/70">Disponibilité, incidents, coûts et feuille de route.</p>
+      </div>
+    </div>
+    <div class="shrink-0 text-right">
+      <span class="badge bg-emerald-400/20 text-emerald-100 ring-emerald-300/40">● Opérationnel</span>
+      <p class="mt-2 text-[10px] text-white/60">Publié le 4 décembre 2026<br>Version 2.1 — <span class="print:hidden">brouillon écran</span><span class="hidden print:inline">version imprimée</span></p>
+    </div>
+  </div>
+</header>
+
+<!-- KPI grid with icons, trends and a ring -->
+<section class="mt-6 grid grid-cols-4 gap-3">
+  <div class="card">
+    <p class="eyebrow">Disponibilité</p>
+    <p class="mt-1 text-2xl font-bold text-gray-900 tabular-nums">99,982<span class="text-sm font-medium text-gray-400">&thinsp;%</span></p>
+    <p class="mt-1 flex items-center gap-1 text-[10px] text-emerald-700"><svg class="size-3" viewBox="0 0 20 20" fill="currentColor"><path d="M10 3l6 8h-4v6H8v-6H4z"/></svg>+0,011 pt</p>
+  </div>
+  <div class="card">
+    <p class="eyebrow">Incidents</p>
+    <p class="mt-1 text-2xl font-bold text-gray-900">7</p>
+    <p class="mt-1 flex items-center gap-1 text-[10px] text-red-600"><svg class="size-3" viewBox="0 0 20 20" fill="currentColor"><path d="M10 17l-6-8h4V3h4v6h4z"/></svg>+2 vs T2</p>
+  </div>
+  <div class="card">
+    <p class="eyebrow">MTTR</p>
+    <p class="mt-1 text-2xl font-bold text-gray-900">38<span class="text-sm font-medium text-gray-400"> min</span></p>
+    <p class="mt-1 text-[10px] text-gray-500">objectif&nbsp;≤&nbsp;45&nbsp;min</p>
+  </div>
+  <div class="card ring-2 ring-brand-500 ring-offset-2">
+    <p class="eyebrow">Coût / requête</p>
+    <p class="mt-1 text-2xl font-bold text-brand-700">0,41<span class="text-sm font-medium text-gray-400"> µ€</span></p>
+    <p class="mt-1 text-[10px] text-emerald-700">−17&nbsp;% sur un an</p>
+  </div>
+</section>
+
+<!-- Main + sidebar -->
+<div class="mt-6 grid grid-cols-[2fr_1fr] gap-6">
+  <main>
+    <h2 class="section-title"><span class="inline-block size-2 rounded-full bg-brand-500"></span>Synthèse</h2>
+    <p class="text-justify">Le trimestre a été marqué par la <strong class="font-semibold text-gray-900">migration du plan de contrôle</strong> vers la région <em>eu-west-3</em>, achevée <u>sans interruption</u> de service. Les coûts d’infrastructure baissent grâce au <mark class="rounded bg-amber-100 px-1 text-amber-900">regroupement des nœuds</mark>, tandis que deux incidents majeurs<sup><a href="#note-1" class="text-brand-600">1</a></sup> ont rappelé l’importance des <abbr title="Service Level Objectives">SLO</abbr>. L’ancienne API <s class="text-gray-400">v1</s> est retirée au profit de <code class="rounded bg-gray-100 px-1 font-mono text-[10px] text-pink-700">/v2/clusters</code>. Raccourci console&nbsp;: <kbd class="rounded border border-b-2 border-gray-300 bg-gray-50 px-1 font-mono text-[9px]">Ctrl</kbd>&nbsp;+&nbsp;<kbd class="rounded border border-b-2 border-gray-300 bg-gray-50 px-1 font-mono text-[9px]">K</kbd>. Formule de charge&nbsp;: C<sub>max</sub> = n·r<sup>2</sup>.</p>
+
+    <p class="mt-3 first-letter:float-left first-letter:mr-1 first-letter:font-display first-letter:text-3xl first-letter:text-brand-700">Côté produit, trois fonctionnalités ont été livrées et l’adoption du tableau de bord de coûts dépasse les attentes : 64&nbsp;% des comptes actifs l’ont ouvert au moins une fois. La documentation a été entièrement réécrite<sup><a href="#note-2" class="text-brand-600">2</a></sup>.</p>
+
+    <h3 class="mt-5 mb-2 text-[12px] font-semibold text-gray-900">Objectifs du trimestre</h3>
+    <ul class="list-disc space-y-1 pl-5 marker:text-brand-500">
+      <li>Atteindre <strong>99,98&nbsp;%</strong> de disponibilité mensuelle.
+        <ul class="mt-1 list-[circle] space-y-0.5 pl-5">
+          <li>par région, et non plus en moyenne globale ;</li>
+          <li>avec un budget d’erreur publié chaque lundi.
+            <ul class="mt-0.5 list-[square] pl-5"><li>tableau de bord partagé avec le support.</li></ul>
+          </li>
+        </ul>
+      </li>
+      <li>Réduire le temps de déploiement sous les <em>dix minutes</em>.</li>
+      <li class="text-gray-400 line-through">Ouvrir la région de Montréal (reportée).</li>
+    </ul>
+
+    <h3 class="mt-5 mb-2 text-[12px] font-semibold text-gray-900">Plan d’action</h3>
+    <ol class="list-decimal space-y-1 pl-5">
+      <li>Geler les changements majeurs pendant la migration.</li>
+      <li>Basculer le trafic par tranches&nbsp;:
+        <ol class="mt-1 list-[lower-alpha] pl-5">
+          <li>5&nbsp;% le lundi,</li><li>50&nbsp;% le mercredi,</li><li>100&nbsp;% le vendredi.</li>
+        </ol>
+      </li>
+      <li>Archiver l’ancien plan de contrôle.</li>
+    </ol>
+  </main>
+
+  <aside class="space-y-4">
+    <div class="rounded-xl border-l-4 border-brand-500 bg-brand-50 p-4">
+      <p class="eyebrow">En bref</p>
+      <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[10px]">
+        <dt class="font-medium text-gray-500">Clients</dt><dd class="text-right font-semibold text-gray-900">1&nbsp;284</dd>
+        <dt class="font-medium text-gray-500">Clusters</dt><dd class="text-right font-semibold text-gray-900">9&nbsp;730</dd>
+        <dt class="font-medium text-gray-500">Régions</dt><dd class="text-right font-semibold text-gray-900">6</dd>
+        <dt class="font-medium text-gray-500">Équipe</dt><dd class="text-right font-semibold text-gray-900">42 personnes</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <p class="eyebrow">Avancement</p>
+      <div class="mt-3 space-y-2.5 text-[10px]">
+        <div><div class="flex justify-between"><span>Migration</span><span class="font-semibold">100&nbsp;%</span></div><div class="mt-1 h-1.5 rounded-full bg-gray-100"><div class="h-1.5 w-full rounded-full bg-emerald-500"></div></div></div>
+        <div><div class="flex justify-between"><span>Documentation</span><span class="font-semibold">72&nbsp;%</span></div><div class="mt-1 h-1.5 rounded-full bg-gray-100"><div class="h-1.5 w-[72%] rounded-full bg-brand-500"></div></div></div>
+        <div><div class="flex justify-between"><span>Région Montréal</span><span class="font-semibold">15&nbsp;%</span></div><div class="mt-1 h-1.5 rounded-full bg-gray-100"><div class="h-1.5 w-[15%] rounded-full bg-amber-500"></div></div></div>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-1.5">
+      <span class="badge bg-brand-50 text-brand-700 ring-brand-500/30">Kubernetes</span>
+      <span class="badge bg-sky-50 text-sky-700 ring-sky-600/20">Postgres</span>
+      <span class="badge bg-emerald-50 text-emerald-700 ring-emerald-600/20">Terraform</span>
+      <span class="badge bg-amber-50 text-amber-800 ring-amber-600/20">Rust</span>
+      <span class="badge bg-pink-50 text-pink-700 ring-pink-600/20">Observabilité</span>
+      <span class="badge bg-gray-50 text-gray-600 ring-gray-500/20">FinOps</span>
+    </div>
+  </aside>
+</div>
+
+<!-- Alerts -->
+<div class="mt-6 flex gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
+  <svg class="size-5 shrink-0 text-amber-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 21h22L12 2zm1 15h-2v-2h2v2zm0-4h-2V9h2v4z"/></svg>
+  <div>
+    <p class="font-semibold">Fin de support de l’API v1 le 31 mars 2027</p>
+    <p class="mt-0.5 text-amber-800">Les appels restants (3&nbsp;% du trafic) recevront un en-tête <code class="font-mono text-[10px]">Deprecation</code> dès janvier.</p>
+  </div>
+</div>
+
+<figure class="mt-6 border-l-4 border-brand-500 pl-4">
+  <blockquote class="font-display text-[13px] italic leading-snug text-gray-800">« La fiabilité n’est pas une fonctionnalité qu’on ajoute&nbsp;: c’est la somme de mille petites décisions. »</blockquote>
+  <figcaption class="mt-1 text-[10px] text-gray-500">— Équipe SRE, rétrospective de septembre</figcaption>
+</figure>
+
+<!-- Complex table -->
+<h2 class="section-title break-before-page"><span class="inline-block size-2 rounded-full bg-brand-500"></span>Incidents du trimestre</h2>
+<table class="w-full border-collapse text-[10px]">
+  <caption class="caption-bottom pt-2 text-left text-[9px] text-gray-500">Durées en minutes. Les incidents P1 font l’objet d’un post-mortem public.</caption>
+  <thead>
+    <tr class="bg-gray-900 text-white">
+      <th rowspan="2" class="px-2 py-1.5 text-left font-semibold">Réf.</th>
+      <th rowspan="2" class="px-2 py-1.5 text-left font-semibold">Description</th>
+      <th colspan="2" class="border-b border-gray-700 px-2 py-1 font-semibold">Impact</th>
+      <th rowspan="2" class="px-2 py-1.5 text-right font-semibold">Durée</th>
+      <th rowspan="2" class="px-2 py-1.5 font-semibold">Statut</th>
+    </tr>
+    <tr class="bg-gray-800 text-[9px] text-gray-300 uppercase">
+      <th class="px-2 py-1 font-medium">Priorité</th>
+      <th class="px-2 py-1 font-medium">Régions</th>
+    </tr>
+  </thead>
+  <tbody class="divide-y divide-gray-200">
+    <tr class="odd:bg-white even:bg-gray-50">
+      <td class="px-2 py-1.5 font-mono text-gray-500">INC-201</td>
+      <td class="px-2 py-1.5"><span class="font-medium text-gray-900">Saturation du DNS interne</span><br><span class="text-gray-500">Cache négatif mal dimensionné après la migration.</span></td>
+      <td class="px-2 py-1.5 text-center"><span class="badge bg-red-50 text-red-700 ring-red-600/20">P1</span></td>
+      <td class="px-2 py-1.5 text-center">eu-west-3</td>
+      <td class="px-2 py-1.5 text-right tabular-nums">74</td>
+      <td class="px-2 py-1.5 text-center text-emerald-700">✔ Résolu</td>
+    </tr>
+    <tr class="odd:bg-white even:bg-gray-50">
+      <td class="px-2 py-1.5 font-mono text-gray-500">INC-207</td>
+      <td class="px-2 py-1.5"><span class="font-medium text-gray-900">Expiration d’un certificat</span><br><span class="text-gray-500">Renouvellement automatique bloqué par une règle de pare-feu.</span></td>
+      <td class="px-2 py-1.5 text-center"><span class="badge bg-red-50 text-red-700 ring-red-600/20">P1</span></td>
+      <td class="px-2 py-1.5 text-center">toutes</td>
+      <td class="px-2 py-1.5 text-right tabular-nums">41</td>
+      <td class="px-2 py-1.5 text-center text-emerald-700">✔ Résolu</td>
+    </tr>
+    <tr class="odd:bg-white even:bg-gray-50">
+      <td class="px-2 py-1.5 font-mono text-gray-500">INC-212</td>
+      <td class="px-2 py-1.5"><span class="font-medium text-gray-900">Latence du stockage objet</span></td>
+      <td class="px-2 py-1.5 text-center"><span class="badge bg-amber-50 text-amber-800 ring-amber-600/20">P2</span></td>
+      <td rowspan="2" class="bg-amber-50/60 px-2 py-1.5 text-center align-middle">us-east-1<br>us-west-2</td>
+      <td class="px-2 py-1.5 text-right tabular-nums">128</td>
+      <td class="px-2 py-1.5 text-center text-amber-700">◐ Suivi</td>
+    </tr>
+    <tr class="odd:bg-white even:bg-gray-50">
+      <td class="px-2 py-1.5 font-mono text-gray-500">INC-215</td>
+      <td class="px-2 py-1.5"><span class="font-medium text-gray-900">Files d’attente bloquées</span></td>
+      <td class="px-2 py-1.5 text-center"><span class="badge bg-amber-50 text-amber-800 ring-amber-600/20">P2</span></td>
+      <td class="px-2 py-1.5 text-right tabular-nums">22</td>
+      <td class="px-2 py-1.5 text-center text-emerald-700">✔ Résolu</td>
+    </tr>
+    <tr class="odd:bg-white even:bg-gray-50">
+      <td class="px-2 py-1.5 font-mono text-gray-500">INC-219</td>
+      <td class="px-2 py-1.5" colspan="3"><span class="font-medium text-gray-900">Trois alertes mineures regroupées</span> <span class="text-gray-500">(sans impact client)</span></td>
+      <td class="px-2 py-1.5 text-right tabular-nums">15</td>
+      <td class="px-2 py-1.5 text-center text-gray-500">— Clos</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr class="border-t-2 border-gray-900 font-semibold text-gray-900">
+      <td colspan="4" class="px-2 py-1.5 text-right">Total</td>
+      <td class="px-2 py-1.5 text-right tabular-nums">280</td>
+      <td></td>
+    </tr>
+  </tfoot>
+</table>
+
+<!-- Chart and timeline side by side -->
+<div class="mt-6 grid grid-cols-2 gap-6">
+  <div class="card break-inside-avoid">
+    <p class="eyebrow">Requêtes par mois (milliards)</p>
+    <svg class="mt-3 h-36 w-full" viewBox="0 0 300 150" font-family="Arial" font-size="9">
+      <line x1="30" y1="125" x2="295" y2="125" stroke="#d1d5db"/>
+      <g class="fill-brand-500">
+        <rect x="45" y="65" width="28" height="60" rx="3"/>
+        <rect x="90" y="52" width="28" height="73" rx="3"/>
+        <rect x="135" y="40" width="28" height="85" rx="3"/>
+        <rect x="180" y="45" width="28" height="80" rx="3"/>
+        <rect x="225" y="20" width="28" height="105" rx="3" class="fill-emerald-500"/>
+      </g>
+      <g fill="#6b7280" text-anchor="middle">
+        <text x="59" y="138">juin</text><text x="104" y="138">juil.</text><text x="149" y="138">août</text><text x="194" y="138">sept.</text><text x="239" y="138">oct.</text>
+      </g>
+      <text x="239" y="14" text-anchor="middle" fill="#047857" font-weight="bold">4,2</text>
+      <polyline points="59,60 104,48 149,36 194,41 239,16" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>
+    </svg>
+  </div>
+
+  <div class="card break-inside-avoid">
+    <p class="eyebrow">Chronologie de la migration</p>
+    <ol class="relative mt-3 space-y-3 border-l-2 border-brand-100 pl-4">
+      <li><p class="text-[10px] font-semibold text-brand-600">2 juillet</p><p class="font-medium text-gray-900">Lancement du projet</p><p class="text-gray-500">Inventaire de 214 services.</p></li>
+      <li><p class="text-[10px] font-semibold text-brand-600">18 août</p><p class="font-medium text-gray-900">Bascule de 50&nbsp;% du trafic</p></li>
+      <li><p class="text-[10px] font-semibold text-brand-600">12 septembre</p><p class="font-medium text-gray-900">Fin de migration <span class="badge bg-emerald-50 text-emerald-700 ring-emerald-600/20">jalon</span></p></li>
+    </ol>
+  </div>
+</div>
+
+<!-- Code block -->
+<h2 class="section-title"><span class="inline-block size-2 rounded-full bg-brand-500"></span>Configuration retenue</h2>
+<pre class="overflow-x-auto rounded-lg bg-gray-900 p-4 font-mono text-[9.5px] leading-snug text-gray-100"><span class="text-pink-400">apiVersion</span>: nebula/v2
+<span class="text-pink-400">kind</span>: Cluster
+<span class="text-pink-400">spec</span>:
+  <span class="text-pink-400">region</span>: <span class="text-emerald-300">"eu-west-3"</span>
+  <span class="text-pink-400">nodes</span>: { <span class="text-sky-300">min</span>: 3, <span class="text-sky-300">max</span>: 12 }   <span class="text-gray-500"># autoscaling &lt;= 4x</span>
+  <span class="text-pink-400">backup</span>: true</pre>
+
+<!-- Dark section with opacity -->
+<section class="mt-6 rounded-xl bg-slate-900 p-5 text-white">
+  <div class="grid grid-cols-3 divide-x divide-white/10 text-center">
+    <div class="px-3"><p class="text-2xl font-bold">214</p><p class="text-[10px] text-white/60">services migrés</p></div>
+    <div class="px-3"><p class="text-2xl font-bold text-emerald-400">0</p><p class="text-[10px] text-white/60">minute d’interruption</p></div>
+    <div class="px-3"><p class="text-2xl font-bold">−31&nbsp;%</p><p class="text-[10px] text-white/60">latence p99</p></div>
+  </div>
+</section>
+
+<!-- International text -->
+<div class="mt-6 grid grid-cols-2 gap-4 text-[10px]">
+  <p class="rounded border border-gray-200 p-3"><span class="font-semibold">Deutsch&nbsp;:</span> Größenänderung der Knoten ohne Ausfallzeit — „straße“. <span class="font-semibold">日本語&nbsp;:</span> 移行は完了しました。 😀🚀</p>
+  <p dir="rtl" lang="ar" class="rounded border border-gray-200 p-3 text-right">اكتملت عملية الترحيل دون أي انقطاع في الخدمة.</p>
+</div>
+
+<!-- Sign-off form -->
+<h2 class="section-title break-inside-avoid"><span class="inline-block size-2 rounded-full bg-brand-500"></span>Validation</h2>
+<form class="grid grid-cols-2 gap-x-6 gap-y-3 text-[10px]">
+  <label class="block"><span class="font-medium text-gray-900">Responsable</span><input type="text" value="Jeanne Exemple" class="mt-1 block w-full rounded border border-gray-300 px-2 py-1"></label>
+  <label class="block"><span class="font-medium text-gray-900">Date</span><input type="text" placeholder="jj/mm/aaaa" class="mt-1 block w-full rounded border border-gray-300 px-2 py-1"></label>
+  <label class="flex items-center gap-2"><input type="checkbox" checked> Rapport relu par l’équipe SRE</label>
+  <label class="flex items-center gap-2"><input type="checkbox"> Diffusion externe autorisée</label>
+</form>
+
+<!-- Footnotes -->
+<ol class="footnotes mt-8 list-none border-t border-gray-200 pt-2 text-[9px] text-gray-500">
+  <li id="note-1">Incidents INC-201 et INC-207, détaillés page suivante. <a href="https://status.example.com/history" class="text-brand-600 underline decoration-dotted">Historique public</a>.</li>
+  <li id="note-2">Disponible sur <a href="https://docs.example.com" class="text-brand-600 underline">docs.example.com</a>.</li>
+</ol>
+
+<p class="mt-6 text-center text-[9px] tracking-wide text-gray-400 uppercase">Document de démonstration — toutes les données sont fictives</p>
+</body>
+</html>

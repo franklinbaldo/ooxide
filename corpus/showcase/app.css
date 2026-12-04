@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: oklch(97% 0.02 285);
+  --color-brand-100: oklch(94% 0.04 285);
+  --color-brand-500: oklch(58% 0.2 285);
+  --color-brand-600: oklch(51% 0.22 285);
+  --color-brand-700: oklch(45% 0.2 285);
+  --color-brand-900: oklch(29% 0.12 285);
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+@layer components {
+  .card { @apply rounded-xl border border-gray-200 bg-white p-5 shadow-sm; }
+  .eyebrow { @apply text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-600; }
+  .badge { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset; }
+  .section-title { @apply mb-3 mt-8 flex items-center gap-2 border-b border-gray-200 pb-1.5 text-base font-semibold text-gray-900; }
+}
+
+@page {
+  size: A4;
+  margin: 16mm 14mm 20mm;
+  @top-left { content: "Nébula Cloud · Revue trimestrielle"; font-size: 8px; color: #6b7280; }
+  @top-right { content: "Confidentiel — démo ooxide"; font-size: 8px; color: #b91c1c; }
+  @bottom-center { content: "Page " counter(page) " / " counter(pages); font-size: 8px; color: #6b7280; }
+}
+
+.footnotes { counter-reset: note; }
+.footnotes li::before { counter-increment: note; content: "[" counter(note) "] "; color: var(--color-brand-600); font-weight: 600; }
