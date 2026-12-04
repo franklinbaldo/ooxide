@@ -86,18 +86,19 @@ final class Engine
 
         $this->close();
 
-        if ($this->binary !== null && ! is_executable($this->binary)) {
-            throw new RenderException("The ooxide binary [{$this->binary}] does not exist or is not executable.");
+        $binary = $this->binary ?? Binary::path();
+        if ($binary !== 'ooxide' && ! is_executable($binary)) {
+            throw new RenderException("The ooxide binary [{$binary}] does not exist or is not executable: run vendor/bin/ooxide-install.");
         }
 
         $process = @proc_open(
-            [$this->binary ?? 'ooxide', 'worker'],
+            [$binary, 'worker'],
             [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
             $pipes,
         );
 
         if ($process === false) {
-            throw new RenderException('Could not start the ooxide worker ['.($this->binary ?? 'ooxide').'].');
+            throw new RenderException("Could not start the ooxide worker [{$binary}].");
         }
 
         stream_set_blocking($pipes[1], false);

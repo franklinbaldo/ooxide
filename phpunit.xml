@@ -6,10 +6,10 @@
          colors="true">
     <testsuites>
         <testsuite name="ooxide">
-            <directory>tests</directory>
+            <directory>php/tests</directory>
         </testsuite>
     </testsuites>
     <php>
-        <env name="OOXIDE_BINARY" value="../target/release/ooxide"/>
+        <env name="OOXIDE_BINARY" value="target/release/ooxide"/>
     </php>
 </phpunit>

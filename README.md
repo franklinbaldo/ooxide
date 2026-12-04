@@ -58,26 +58,20 @@ Available options:
 
 ### Use the PHP client
 
-The PHP package requires **PHP 8.3 or later**. The Rust binary must be built separately and available on `PATH`, or specified with `OOXIDE_BINARY`: it is not bundled with the Composer package.
-
-If the package is published on Packagist, install it with:
+The PHP package requires **PHP 8.3 or later**. It ships the engine: on `composer install` and `composer update`, its Composer plugin downloads the binary of the server's platform from the GitHub release of the installed version, checks it against the release's `SHA256SUMS`, and installs it inside the package. Nothing else to set up.
 
 ```sh
-composer require ooxide/ooxide
+composer require mchev/ooxide
 ```
 
-For local development from a checkout, add the following path repository to your application, for example:
+Composer asks once to allow the plugin (`allow-plugins`). Binaries are published for Linux x64 and arm64 (glibc 2.17 or later, and musl for Alpine), macOS (Intel and Apple Silicon) and Windows x64.
 
-```json
-{
-    "repositories": [
-        { "type": "path", "url": "../ooxide/php" }
-    ],
-    "require": {
-        "ooxide/ooxide": "*"
-    }
-}
-```
+- `vendor/bin/ooxide-install [tag]` installs or repairs the binary by hand.
+- `OOXIDE_DOWNLOAD_URL` downloads from a mirror instead of GitHub (a `file://` directory works for servers without internet access); it must hold the `ooxide-<target>` files and their `SHA256SUMS`.
+- `OOXIDE_BINARY` uses a binary of your own instead, built with `cargo build --release`.
+- `OOXIDE_SKIP_DOWNLOAD=1` skips the download.
+
+A download that fails never fails `composer install`: it is reported, and the commands above fix it.
 
 Then build the engine from this repository's root:
 
@@ -214,7 +208,7 @@ These are CLI timings, not a comparison of rendering fidelity. They include proc
 
 - `crates/ooxide`: Rust engine, HTML/CSS → document model → OOXML.
 - `crates/ooxide-cli`: `ooxide` binary, with the `render` and `worker` commands.
-- `php`: Composer client and Laravel integration.
+- `php`: PHP client, Laravel integration and the Composer plugin that installs the binary.
 - `corpus`: sample documents, source HTML, and reference PDFs.
 - `tools/benchmark.py`: end-to-end CLI benchmark against LibreOffice.
 - `tools/compare.sh`: generates DOCX files and compares them visually with the references (requires LibreOffice and Swift).
@@ -225,6 +219,9 @@ These are CLI timings, not a comparison of rendering fidelity. They include proc
 cargo fmt --all --check
 cargo clippy --all-targets -- -D warnings
 cargo test
+cargo build --release && composer install && vendor/bin/phpunit
 ```
+
+Releases: bump `version` in `Cargo.toml`, then push a `v<version>` tag. The release workflow builds the seven binaries, publishes them with their `SHA256SUMS`, and Packagist picks up the tag.
 
 The package is distributed under the [MIT license](LICENSE).

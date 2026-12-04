@@ -1,6 +1,9 @@
 /target
-/php/vendor
-/php/composer.lock
-/php/.phpunit.cache
+/vendor
+/composer.lock
+/.phpunit.cache
+/php/bin/ooxide
+/php/bin/ooxide.exe
+/php/bin/*.tmp
 /corpus/**/out/
 .DS_Store

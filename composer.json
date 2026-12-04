@@ -1,0 +1,54 @@
+{
+    "name": "mchev/ooxide",
+    "description": "Editable Word documents (DOCX) from modern HTML and CSS, rendered by a native Rust engine.",
+    "keywords": ["php", "laravel", "blade", "docx", "word", "html", "css", "tailwind", "html-to-docx"],
+    "type": "composer-plugin",
+    "license": "MIT",
+    "homepage": "https://github.com/mchev/ooxide",
+    "support": {
+        "issues": "https://github.com/mchev/ooxide/issues",
+        "source": "https://github.com/mchev/ooxide"
+    },
+    "require": {
+        "php": "^8.3",
+        "composer-plugin-api": "^2.0"
+    },
+    "require-dev": {
+        "composer/composer": "^2.8",
+        "phpunit/phpunit": "^13.0"
+    },
+    "suggest": {
+        "laravel/framework": "For the Ooxide facade, Blade views and responses (^13.0)."
+    },
+    "autoload": {
+        "psr-4": {
+            "Ooxide\\": "php/src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Ooxide\\Tests\\": "php/tests/"
+        }
+    },
+    "bin": [
+        "php/bin/ooxide-install"
+    ],
+    "extra": {
+        "class": "Ooxide\\Composer\\Plugin",
+        "laravel": {
+            "providers": [
+                "Ooxide\\Laravel\\OoxideServiceProvider"
+            ],
+            "aliases": {
+                "Ooxide": "Ooxide\\Laravel\\Facades\\Ooxide"
+            }
+        }
+    },
+    "archive": {
+        "exclude": ["/crates", "/corpus", "/tools", "/.github", "/php/tests", "/Cargo.toml", "/Cargo.lock"]
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}

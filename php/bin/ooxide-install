@@ -1,0 +1,21 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Installs (or repairs) the ooxide binary of this platform: `ooxide-install [tag]`.
+
+foreach ([__DIR__.'/../../../../autoload.php', __DIR__.'/../../vendor/autoload.php'] as $autoload) {
+    if (is_file($autoload)) {
+        require $autoload;
+        break;
+    }
+}
+
+try {
+    $path = (new Ooxide\Installer)->install($argv[1] ?? null);
+    fwrite(STDOUT, "ooxide: binary ready at {$path}\n");
+} catch (Throwable $exception) {
+    fwrite(STDERR, "ooxide: {$exception->getMessage()}\n");
+    exit(1);
+}

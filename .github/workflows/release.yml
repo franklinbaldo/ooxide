@@ -1,0 +1,107 @@
+name: Release
+
+# On a version tag: builds the binary of every supported platform, publishes them with their
+# SHA256SUMS on the GitHub release the Composer plugin downloads from.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    name: ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          # glibc 2.17: one binary for every distribution of the last ten years.
+          - { target: x86_64-unknown-linux-gnu, zig: x86_64-unknown-linux-gnu.2.17, run: true }
+          - { target: aarch64-unknown-linux-gnu, zig: aarch64-unknown-linux-gnu.2.17, run: false }
+          - { target: x86_64-unknown-linux-musl, zig: x86_64-unknown-linux-musl, run: true }
+          - { target: aarch64-unknown-linux-musl, zig: aarch64-unknown-linux-musl, run: false }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: mlugg/setup-zig@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild
+      - run: cargo zigbuild --release --locked -p ooxide-cli --target ${{ matrix.zig }}
+      - run: |
+          mkdir dist
+          cp target/${{ matrix.target }}/release/ooxide dist/ooxide-${{ matrix.target }}
+      - if: matrix.run
+        run: |
+          echo '<h1>Release check</h1><p>ooxide</p>' > check.html
+          dist/ooxide-${{ matrix.target }} render check.html -o check.docx
+          test -s check.docx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ooxide-${{ matrix.target }}
+          path: dist/*
+
+  macos:
+    name: ${{ matrix.target }}
+    runs-on: macos-14
+    strategy:
+      fail-fast: true
+      matrix:
+        target: [aarch64-apple-darwin, x86_64-apple-darwin]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - run: cargo build --release --locked -p ooxide-cli --target ${{ matrix.target }}
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
+      - run: |
+          mkdir dist
+          cp target/${{ matrix.target }}/release/ooxide dist/ooxide-${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ooxide-${{ matrix.target }}
+          path: dist/*
+
+  windows:
+    name: x86_64-pc-windows-msvc
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release --locked -p ooxide-cli --target x86_64-pc-windows-msvc
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+      - run: |
+          mkdir dist
+          copy target\x86_64-pc-windows-msvc\release\ooxide.exe dist\ooxide-x86_64-pc-windows-msvc.exe
+        shell: cmd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ooxide-x86_64-pc-windows-msvc
+          path: dist/*
+
+  publish:
+    name: Publish
+    needs: [linux, macos, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag matches the crate version
+        run: |
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME, Cargo.toml $version"; exit 1; }
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: cd dist && sha256sum ooxide-* > SHA256SUMS && cat SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -40,7 +40,6 @@ jobs:
           php-version: '8.5'
           extensions: zip
           coverage: none
+      - run: composer validate --strict
       - run: composer install --no-interaction --prefer-dist
-        working-directory: php
       - run: vendor/bin/phpunit
-        working-directory: php
