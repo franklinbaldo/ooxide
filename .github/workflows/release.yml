@@ -47,26 +47,27 @@ jobs:
           path: dist/*
 
   macos:
-    name: ${{ matrix.target }}
+    name: macOS (Apple Silicon and Intel)
     runs-on: macos-latest
-    strategy:
-      fail-fast: true
-      matrix:
-        target: [aarch64-apple-darwin, x86_64-apple-darwin]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
-      - run: cargo build --release --locked -p ooxide-cli --target ${{ matrix.target }}
-        env:
-          MACOSX_DEPLOYMENT_TARGET: '11.0'
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      # One job for both: macOS runners are scarce, and Apple's toolchain cross-compiles.
       - run: |
           mkdir dist
-          cp target/${{ matrix.target }}/release/ooxide dist/ooxide-${{ matrix.target }}
+          for target in aarch64-apple-darwin x86_64-apple-darwin; do
+            cargo build --release --locked -p ooxide-cli --target "$target"
+            cp "target/$target/release/ooxide" "dist/ooxide-$target"
+          done
+          echo '<h1>Release check</h1>' > check.html
+          dist/ooxide-aarch64-apple-darwin render check.html -o check.docx && test -s check.docx
+        env:
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
       - uses: actions/upload-artifact@v4
         with:
-          name: ooxide-${{ matrix.target }}
+          name: ooxide-apple-darwin
           path: dist/*
 
   windows:
