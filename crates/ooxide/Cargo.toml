@@ -11,7 +11,7 @@ scraper.workspace = true
 zip.workspace = true
 serde.workspace = true
 ego-tree = "0.11.1"
-lightningcss = { version = "1.0.0-alpha.72", default-features = false }
+lightningcss.workspace = true
 base64.workspace = true
 imagesize = "0.15.0"
 

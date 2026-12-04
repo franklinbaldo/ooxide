@@ -495,9 +495,9 @@ pub fn compute(
         style.zoom = parent.zoom * factor;
     }
 
-    for side in 0..4 {
-        if style.border[side].style == BorderStyle::None {
-            style.border[side].width = 0.0;
+    for border in &mut style.border {
+        if border.style == BorderStyle::None {
+            border.width = 0.0;
         }
     }
 
