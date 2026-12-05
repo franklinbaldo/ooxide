@@ -75,6 +75,7 @@ pub fn build(html: &str, options: &Options, diagnostics: &mut Diagnostics) -> Do
     let root = dom.root_element();
     let root_styled = builder.styler.style(root, &Styled::initial(), true);
     builder.root_style = root_styled.style.clone();
+    builder.document.hyphenation = root_styled.style.hyphens_auto;
     builder.document.language = root
         .value()
         .attr("lang")
@@ -1430,6 +1431,7 @@ impl<'a> Builder<'a> {
             ),
             ..ParagraphProps::default()
         };
+        self.line_control(style, &mut props);
         if let Some(level) = context.heading {
             props.style = Some(Arc::from(format!("Heading{level}")));
             props.outline_level = Some(level - 1);
@@ -1448,6 +1450,20 @@ impl<'a> Builder<'a> {
             props.indent_first = 0;
         }
         props
+    }
+
+    /// `orphans`, `widows` and `hyphens` of a paragraph styled `style`. Word only knows widow
+    /// control on or off, and hyphenation as a document setting paragraphs opt out of.
+    pub(crate) fn line_control(&mut self, style: &ComputedStyle, props: &mut ParagraphProps) {
+        props.allow_widows = style.orphans == 1 || style.widows == 1;
+        if style.orphans > 2 || style.widows > 2 {
+            self.diagnostics.info(
+                "text.widows",
+                "orphans and widows above 2 are approximated by Word's widow control of 2 lines",
+            );
+        }
+        props.hyphenate = style.hyphens_auto;
+        self.document.hyphenation |= style.hyphens_auto;
     }
 
     /// Ends the paragraph in progress and writes a table into the flow. Word needs something
@@ -1929,7 +1945,8 @@ fn transform(text: &str, transform: TextTransform, after_letter: bool) -> String
                     in_word = true;
                 } else {
                     out.push(character);
-                    in_word = matches!(character, '\'' | '’' | '-');
+                    in_word =
+                        matches!(character, '\'' | '’' | '-') || (character == '\u{ad}' && in_word);
                 }
             }
             out

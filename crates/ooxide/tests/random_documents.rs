@@ -106,6 +106,11 @@ const STYLES: &[&str] = &[
     "transform:rotate(45deg)",
     "zoom:2",
     "content:'x'",
+    "orphans:1",
+    "widows:9",
+    "orphans:-1;widows:99999999999",
+    "hyphens:auto",
+    "hyphens:none",
 ];
 
 const TEXTS: &[&str] = &[
@@ -117,6 +122,8 @@ const TEXTS: &[&str] = &[
     "control \u{1}\u{8}\u{B}\u{C}\u{1F} chars",
     "non-characters \u{FFFE}\u{FFFF}",
     "lone ]]> marker",
+    "soft\u{ad}hy\u{ad}\u{ad}phen\u{ad}",
+    "\u{ad}",
     "tab\there\nnewline\r\ncarriage",
     "nbsp\u{a0}thin\u{2009}zero\u{200b}width",
     "",
@@ -155,6 +162,14 @@ const ATTRIBUTES: &[&str] = &[
     r#"align="center""#,
     r#"border="2""#,
     r#"cellpadding="10""#,
+];
+
+const METADATA: &[&str] = &[
+    r#"<meta name="author" content="a <b> &amp; c">"#,
+    "<meta name=\"keywords\" content=\"control \u{1} \u{FFFF}\">",
+    r#"<meta name="description" content="">"#,
+    r#"<meta name="dcterms.created" content="2026-12-05">"#,
+    r#"<meta name="dcterms.modified" content="2026-13-45T99:00Z">"#,
 ];
 
 struct Generator {
@@ -202,7 +217,11 @@ impl Generator {
     }
 
     fn document(&mut self) -> String {
-        let mut out = String::from("<!doctype html><html><head><style>");
+        let mut out = String::from("<!doctype html><html><head>");
+        for _ in 0..self.random.usize(..3) {
+            out.push_str(self.pick(METADATA));
+        }
+        out.push_str("<style>");
         for _ in 0..self.random.usize(..6) {
             out.push_str(&format!(
                 "{} {{ {} }}\n",

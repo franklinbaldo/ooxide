@@ -108,7 +108,7 @@ pub fn write(document: &Document) -> Result<Vec<u8>, Error> {
         ),
         (
             "word/settings.xml".into(),
-            settings(&language).into_bytes(),
+            settings(document, &language).into_bytes(),
             true,
         ),
     ];
@@ -350,11 +350,17 @@ fn core_properties(document: &Document, language: &str) -> String {
     out
 }
 
-fn settings(language: &str) -> String {
+fn settings(document: &Document, language: &str) -> String {
     let mut out = String::from(concat!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"#,
         r#"<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">"#,
-        r#"<w:zoom w:percent="100"/><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/>"#,
+        r#"<w:zoom w:percent="100"/><w:defaultTabStop w:val="720"/>"#,
+    ));
+    if document.hyphenation {
+        out.push_str("<w:autoHyphenation/>");
+    }
+    out.push_str(concat!(
+        r#"<w:characterSpacingControl w:val="doNotCompress"/>"#,
         r#"<w:compat>"#,
         r#"<w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/>"#,
         r#"<w:compatSetting w:name="overrideTableStyleFontSizeAndJustification" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/>"#,

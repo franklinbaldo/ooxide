@@ -21,6 +21,9 @@ pub struct Document {
     pub title: Option<String>,
     pub language: Option<String>,
     pub metadata: Metadata,
+    /// Some text hyphenates automatically: Word turns it on for the whole document, and the
+    /// paragraphs that do not hyphenate opt out.
+    pub hyphenation: bool,
 }
 
 /// What Word shows in File > Info besides the title, from the `<meta>` elements.
@@ -134,6 +137,9 @@ pub struct ParagraphProps {
     pub keep_next: bool,
     pub keep_lines: bool,
     pub page_break_before: bool,
+    /// Word may leave one line of the paragraph alone on a page.
+    pub allow_widows: bool,
+    pub hyphenate: bool,
     /// (numbering instance, level).
     pub numbering: Option<(u32, u8)>,
     /// Top, right, bottom, left.

@@ -233,6 +233,18 @@ const SEQUENCES: &[(&str, &[&str])] = &[
         ],
     ),
     (
+        "settings",
+        &[
+            "zoom",
+            "defaultTabStop",
+            "autoHyphenation",
+            "characterSpacingControl",
+            "updateFields",
+            "compat",
+            "themeFontLang",
+        ],
+    ),
+    (
         "pBdr",
         &["top", "left", "bottom", "right", "between", "bar"],
     ),

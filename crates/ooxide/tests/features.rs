@@ -336,3 +336,82 @@ fn absent_or_invalid_metadata_writes_nothing() {
     }
     assert!(rendered.has_diagnostic("meta.date"));
 }
+
+#[test]
+fn single_orphans_or_widows_turn_widow_control_off() {
+    for style in ["orphans:1", "widows:1"] {
+        let rendered = render(&format!(r#"<p style="{style}">A</p>"#));
+        assert!(
+            rendered.body().contains(r#"<w:widowControl w:val="0"/>"#),
+            "{style}"
+        );
+    }
+}
+
+#[test]
+fn larger_orphans_and_widows_keep_words_widow_control() {
+    let rendered = render(r#"<body style="orphans:4;widows:3"><p>A</p><p>B</p></body>"#);
+
+    assert!(!rendered.body().contains("widowControl"));
+    assert_eq!(
+        rendered
+            .diagnostics
+            .iter()
+            .filter(|diagnostic| diagnostic.code == "text.widows")
+            .count(),
+        1
+    );
+}
+
+#[test]
+fn a_document_without_line_control_writes_none() {
+    let rendered = render("<p>A</p>");
+
+    for element in ["widowControl", "suppressAutoHyphens", "softHyphen"] {
+        assert!(!rendered.body().contains(element), "{element}");
+    }
+    assert!(
+        !rendered
+            .part("word/settings.xml")
+            .contains("autoHyphenation")
+    );
+}
+
+#[test]
+fn automatic_hyphenation_is_a_document_setting_that_paragraphs_opt_out_of() {
+    let rendered = render(
+        r#"<body style="hyphens:auto"><p>Yes</p><p style="hyphens:none">No</p><p style="hyphens:manual">Neither</p></body>"#,
+    );
+
+    assert!(
+        rendered
+            .part("word/settings.xml")
+            .contains("<w:autoHyphenation/>")
+    );
+    assert_eq!(count(rendered.body(), "<w:suppressAutoHyphens/>"), 2);
+}
+
+#[test]
+fn hyphenating_one_element_suppresses_it_elsewhere() {
+    let rendered = render(r#"<p>No</p><p style="hyphens:auto">Yes</p><p>No</p>"#);
+
+    assert!(
+        rendered
+            .part("word/settings.xml")
+            .contains("<w:autoHyphenation/>")
+    );
+    assert_eq!(count(rendered.body(), "<w:suppressAutoHyphens/>"), 2);
+}
+
+#[test]
+fn soft_hyphens_become_optional_hyphens() {
+    let rendered = render(r#"<p style="text-transform:capitalize">hy&shy;phen&shy;ation</p>"#);
+
+    let body = rendered.body();
+    assert!(
+        body.contains(
+            r#"<w:t xml:space="preserve">Hy</w:t><w:softHyphen/><w:t xml:space="preserve">phen</w:t><w:softHyphen/><w:t xml:space="preserve">ation</w:t>"#
+        ),
+        "{body}"
+    );
+}

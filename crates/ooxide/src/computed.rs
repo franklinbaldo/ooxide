@@ -240,6 +240,10 @@ pub struct ComputedStyle {
     pub visibility_hidden: bool,
     pub rtl: bool,
     pub quotes: Option<Arc<str>>,
+    pub orphans: u32,
+    pub widows: u32,
+    /// `hyphens: auto`.
+    pub hyphens_auto: bool,
 
     // Not inherited.
     pub display: Display,
@@ -332,6 +336,9 @@ impl ComputedStyle {
             visibility_hidden: false,
             rtl: false,
             quotes: None,
+            orphans: 2,
+            widows: 2,
+            hyphens_auto: false,
             display: Display::Inline,
             position: Position::Static,
             inset_top: LengthPctAuto::Auto,
@@ -416,6 +423,9 @@ impl ComputedStyle {
             visibility_hidden: parent.visibility_hidden,
             rtl: parent.rtl,
             quotes: parent.quotes.clone(),
+            orphans: parent.orphans,
+            widows: parent.widows,
+            hyphens_auto: parent.hyphens_auto,
             zoom: parent.zoom,
             svg_paint: parent.svg_paint.clone(),
             ..ComputedStyle::initial()
@@ -598,6 +608,9 @@ fn apply_keyword(
                 "text-indent" => copy!(text_indent),
                 "list-style-type" => copy!(list_style_type),
                 "visibility" => copy!(visibility_hidden),
+                "orphans" => copy!(orphans),
+                "widows" => copy!(widows),
+                "hyphens" => copy!(hyphens_auto),
                 "fill" => style.svg_paint.fill = None,
                 "stroke" => style.svg_paint.stroke = None,
                 "stroke-width" => style.svg_paint.stroke_width = None,
@@ -870,6 +883,16 @@ fn apply(
         "caption-side" => style.caption_bottom = value == "bottom",
         "visibility" => style.visibility_hidden = matches!(value, "hidden" | "collapse"),
         "direction" => style.rtl = value == "rtl",
+        "orphans" | "widows" => {
+            if let Ok(lines @ 1..) = value.parse::<u32>() {
+                if name == "orphans" {
+                    style.orphans = lines;
+                } else {
+                    style.widows = lines;
+                }
+            }
+        }
+        "hyphens" => style.hyphens_auto = value == "auto",
         "quotes" => style.quotes = (value != "auto").then(|| Arc::from(value)),
         "text-decoration-line" => {
             style.decoration.underline = value.contains("underline");

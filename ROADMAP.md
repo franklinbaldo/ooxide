@@ -82,7 +82,7 @@ Status: `todo`, `wip`, `done`.
 | 1 | Document properties | 1 | `<meta>` | XS | done |
 | 2 | Cross-references with page numbers | 1 | `target-counter()`, `target-text()`, `leader()` | M | todo |
 | 3 | Table of contents | 1 | links with `target-counter()`, `role="doc-toc"` | M | todo |
-| 4 | Widows, orphans, hyphenation | 1 | `orphans`, `widows`, `hyphens`, `&shy;` | S | todo |
+| 4 | Widows, orphans, hyphenation | 1 | `orphans`, `widows`, `hyphens`, `&shy;` | S | done |
 | 5 | Running headers from headings | 1 | `string-set`, `string()` | M | todo |
 | 6 | Footnotes | 2 | `float: footnote` | M | todo |
 | 7 | Sections and named pages | 2 | `page`, `@page <name>`, `:left`, `:right` | L | todo |

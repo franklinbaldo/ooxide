@@ -36,14 +36,17 @@ impl Writer<'_> {
         let props = &paragraph.props;
         let base = self.styles.base(props.style.as_deref()).clone();
         self.out.push_str("<w:p>");
-        self.paragraph_props(props, &base);
+        // Empty paragraphs, such as spacers, have nothing to hyphenate.
+        let suppress_hyphens =
+            self.document.hyphenation && !props.hyphenate && !paragraph.content.is_empty();
+        self.paragraph_props(props, &base, suppress_hyphens);
         for inline in &paragraph.content {
             self.inline(inline, &base);
         }
         self.out.push_str("</w:p>");
     }
 
-    fn paragraph_props(&mut self, props: &ParagraphProps, base: &RunProps) {
+    fn paragraph_props(&mut self, props: &ParagraphProps, base: &RunProps, suppress_hyphens: bool) {
         let out = &mut self.out;
         out.push_str("<w:pPr>");
         if let Some(style) = &props.style {
@@ -59,6 +62,9 @@ impl Writer<'_> {
         }
         if props.page_break_before {
             out.push_str("<w:pageBreakBefore/>");
+        }
+        if props.allow_widows {
+            out.push_str(r#"<w:widowControl w:val="0"/>"#);
         }
         if let Some((list, level)) = props.numbering {
             let _ = write!(
@@ -85,6 +91,9 @@ impl Writer<'_> {
                 let _ = write!(out, r#"<w:tab w:val="right" w:pos="{position}"/>"#);
             }
             out.push_str("</w:tabs>");
+        }
+        if suppress_hyphens {
+            out.push_str("<w:suppressAutoHyphens/>");
         }
         if props.rtl {
             out.push_str("<w:bidi/>");
@@ -166,9 +175,8 @@ impl Writer<'_> {
                 }
                 self.out.push_str("<w:r>");
                 write_run_props(&mut self.out, &run.props, base);
-                self.out.push_str(r#"<w:t xml:space="preserve">"#);
-                push_escaped(&mut self.out, &run.text);
-                self.out.push_str("</w:t></w:r>");
+                push_text(&mut self.out, &run.text);
+                self.out.push_str("</w:r>");
             }
             Inline::Break(props) => {
                 self.out.push_str("<w:r>");
@@ -401,6 +409,20 @@ impl Writer<'_> {
             self.blocks(&cell.blocks);
         }
         self.out.push_str("</w:tc>");
+    }
+}
+
+/// The text of a run; soft hyphens (U+00AD) are Word's optional hyphen element.
+fn push_text(out: &mut String, text: &str) {
+    for (index, part) in text.split('\u{ad}').enumerate() {
+        if index > 0 {
+            out.push_str("<w:softHyphen/>");
+        }
+        if !part.is_empty() {
+            out.push_str(r#"<w:t xml:space="preserve">"#);
+            push_escaped(out, part);
+            out.push_str("</w:t>");
+        }
     }
 }
 

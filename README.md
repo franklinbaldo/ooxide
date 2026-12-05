@@ -186,6 +186,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 | Lists, CSS counters, `::before`, `::after`, `::marker`, `::first-letter` | Native numbering and text |
 | `<a href>`, anchors | Hyperlinks and bookmarks |
 | `<title>`, `<meta name="author">`, `description`, `keywords`, `dcterms.subject`, `dcterms.created`, `dcterms.modified` | Document properties |
+| `orphans`, `widows`, `hyphens`, `&shy;` | Widow control on or off, automatic and optional hyphenation |
 | `<img>`, SVG files, inline `<svg>` | Pictures; SVG stays vector (Word 2016 and later), with the page's CSS baked in |
 | Empty bars, progress bars, status dots | Shaded rows of exact height, colored glyphs |
 | `@page`, margin boxes, `@page :first`, `counter(page)`, `running()` | Page setup, headers and footers, a distinct first page, page number fields |

@@ -354,6 +354,7 @@ fn margin_box(
         };
         paragraph.props.line = line_spacing(&style, false);
         paragraph.props.mark = props;
+        builder.line_control(&style, &mut paragraph.props);
         blocks.push(Block::Paragraph(paragraph));
     }
     if blocks.is_empty() {
