@@ -255,6 +255,10 @@ Results from the same **Apple M2** machine, with **Ooxide 0.1.1**, **LibreOffice
 
 These are CLI timings, not a comparison of rendering fidelity. They include process startup and each tool's complete import/export path, so the ratios do not isolate the rendering engines and should not be compared directly with the Criterion timings.
 
+## Need a PDF? Use Fagus
+
+[**Fagus**](https://github.com/nforst/fagus) by [@nforst](https://github.com/nforst) turns HTML and CSS into PDF for PHP and Laravel, without a browser. It is what inspired ooxide: a native Rust engine that `composer require` installs with its binary, nothing else to set up on the server. Use Fagus for the document people read, ooxide for the one they edit. The two projects are independent.
+
 ## Repository layout
 
 - `crates/ooxide`: Rust engine, HTML/CSS → document model → OOXML.
