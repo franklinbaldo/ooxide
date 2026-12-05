@@ -133,6 +133,36 @@ fn grid_fractions_share_the_width_after_gaps() {
 }
 
 #[test]
+fn a_picture_sized_in_percent_fits_its_cell_and_spanning_cells_keep_their_width() {
+    let rendered = render(&format!(
+        r#"<body style="margin:0"><table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%"><tr><td width="33%"><img src="{PIXEL_PNG}" width="100%" style="width:100%;height:auto;display:block"></td><td width="67%" colspan="2"><p>Text beside the picture.</p></td></tr></table></body>"#
+    ));
+
+    let body = rendered.body();
+    let columns: Vec<i64> = body
+        .split(r#"<w:gridCol w:w=""#)
+        .skip(1)
+        .map(|rest| rest[..rest.find('"').unwrap()].parse().unwrap())
+        .collect();
+    let total: i64 = columns.iter().sum();
+    assert_eq!(columns.len(), 3, "{body}");
+    // The declared 33% / 67% split survives: the picture takes its cell's width, not the page's.
+    assert!((columns[0] * 100 / total - 33).abs() <= 1, "{columns:?}");
+    assert!(
+        ((columns[1] + columns[2]) * 100 / total - 67).abs() <= 1,
+        "{columns:?}"
+    );
+    let extent = body.split(r#"<wp:extent cx=""#).nth(1).unwrap();
+    let width: i64 = extent[..extent.find('"').unwrap()].parse().unwrap();
+    // EMU to twips: 635 a twip.
+    assert!(
+        width / 635 <= columns[0],
+        "picture {width} EMU in a {} twips column",
+        columns[0]
+    );
+}
+
+#[test]
 fn row_and_column_spans_merge_cells() {
     let rendered = render(
         r#"<table><tr><td rowspan="2">A</td><td colspan="2">B</td></tr><tr><td>C</td></tr></table>"#,

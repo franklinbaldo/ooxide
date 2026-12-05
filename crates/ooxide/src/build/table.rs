@@ -341,6 +341,34 @@ fn column_widths(
             }
         }
     }
+    // A cell spanning columns shares its declared width among those no other cell sizes.
+    for (index, row) in rows.iter().enumerate() {
+        if fixed && index > 0 {
+            break;
+        }
+        for cell in row.cells.iter().filter(|cell| cell.columns > 1) {
+            let style = &cell.styled.style;
+            let Some(width) = builder.length_auto(style.width, style, basis) else {
+                continue;
+            };
+            let width = if style.border_box {
+                width
+            } else {
+                width + builder.edge(style, 1, basis) + builder.edge(style, 3, basis)
+            };
+            let range = cell.column..(cell.column + cell.columns).min(columns);
+            let sized: f32 = range.clone().filter_map(|column| specified[column]).sum();
+            let open: Vec<usize> = range
+                .filter(|&column| specified[column].is_none())
+                .collect();
+            if !open.is_empty() && width > sized {
+                let share = (width - sized) / open.len() as f32;
+                open.iter()
+                    .for_each(|&column| specified[column] = Some(share));
+            }
+        }
+    }
+
     if !fixed {
         // Cells spanning columns widen them evenly when their content needs it.
         for row in rows {
@@ -466,6 +494,12 @@ impl Measure {
         self.line = 0.0;
     }
 
+    /// A replaced element that shrinks below its preferred width: `min` is the least it needs.
+    fn replaced(&mut self, min: f32, preferred: f32) {
+        self.min = self.min.max(min);
+        self.line += preferred;
+    }
+
     fn word(&mut self, width: f32) {
         self.min = self.min.max(width);
         self.line += width;
@@ -541,19 +575,30 @@ fn measure_children(
                 match child.value().name() {
                     "br" => state.end_line(),
                     "img" | "svg" => {
-                        let declared = builder.length_auto(child_style.width, child_style, basis);
                         let attribute = child
                             .value()
                             .attr("width")
                             .and_then(|width| width.trim_end_matches("px").parse::<f32>().ok());
                         let natural = (child.value().name() == "svg")
                             .then(|| super::svg::natural_size(child).0);
-                        let width = declared
-                            .or(attribute
-                                .or(natural)
-                                .map(|px| px * TWIPS_PER_PX * child_style.zoom))
+                        let intrinsic = attribute
+                            .or(natural)
+                            .map(|px| px * TWIPS_PER_PX * child_style.zoom)
                             .unwrap_or(TWIPS_PER_PX * 100.0);
-                        state.word(width + edges);
+                        match child_style.width {
+                            // A width in percent follows the cell, which is not sized yet: the
+                            // picture shrinks to any column (no minimum) and asks for its
+                            // intrinsic width (CSS Sizing, compressible replaced elements).
+                            LengthPctAuto::Length(length) if length.pct != 0.0 => {
+                                state.replaced(edges, intrinsic + edges);
+                            }
+                            _ => {
+                                let width = builder
+                                    .length_auto(child_style.width, child_style, basis)
+                                    .unwrap_or(intrinsic);
+                                state.word(width + edges);
+                            }
+                        }
                     }
                     _ if is_block_level(child_style) => {
                         state.end_line();
