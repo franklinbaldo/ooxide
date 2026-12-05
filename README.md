@@ -188,14 +188,48 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 | `<title>`, `<meta name="author">`, `description`, `keywords`, `dcterms.subject`, `dcterms.created`, `dcterms.modified` | Document properties |
 | `target-counter()`, `target-text()`, `leader()` | Cross-references as `PAGEREF` and `REF` fields, tab leaders |
 | `role="doc-toc"` | A table of contents Word can update |
-| `orphans`, `widows`, `hyphens`, `&shy;` | Widow control on or off, automatic and optional hyphenation |
 | `string-set`, `string()` | Running headers; a `STYLEREF` field when headings of one level set the string |
+| `orphans`, `widows`, `hyphens`, `&shy;` | Widow control on or off, automatic and optional hyphenation |
 | `<img>`, SVG files, inline `<svg>` | Pictures; SVG stays vector (Word 2016 and later), with the page's CSS baked in |
 | Empty bars, progress bars, status dots | Shaded rows of exact height, colored glyphs |
 | `@page`, margin boxes, `@page :first`, `counter(page)`, `running()` | Page setup, headers and footers, a distinct first page, page number fields |
 | `break-before`, `break-inside: avoid` | Page breaks, rows kept whole |
 
 Word has no equivalent for rounded corners, box shadows, absolute positioning or floating boxes: they are approximated or placed in the flow, and reported in the diagnostics. `strict` mode fails instead. Review the result in Word for documents whose layout matters.
+
+## Long documents
+
+A table of contents, cross-references and running headers are written with standard CSS ([Generated Content for Paged Media](https://www.w3.org/TR/css-gcpm-3/)); the table of contents stays a usable list of links in the browser.
+
+```html
+<head>
+    <title>Operations handbook</title>
+    <meta name="author" content="Operations team">
+</head>
+<nav role="doc-toc" class="toc">
+    <ol>
+        <li><a href="#availability">Availability</a></li>
+        <li><a href="#capacity">Capacity</a></li>
+    </ol>
+</nav>
+<h2 id="availability">Availability</h2>
+<p>Then comes <a class="see" href="#capacity">the forecast</a>.</p>
+<h2 id="capacity">Capacity</h2>
+```
+
+```css
+.toc ol { list-style: none }
+.toc a::after { content: leader(dotted) target-counter(attr(href), page) }
+.see::after { content: " (page " target-counter(attr(href), page) ")" }
+h2 { string-set: chapter content() }
+@page { @top-right { content: string(chapter) } }
+```
+
+- **Page numbers of references are filled by the application that opens the file.** ooxide does not lay pages out, so a `PAGEREF` field first holds `1` and the document asks Word to update its fields when it opens: Word asks the reader once. Applications that do not honor the request show `1` until the fields are updated: LibreOffice computes cross-references in the text, but keeps the table of contents as written until its index is updated.
+- `target-counter()` of another counter, and `target-text(…, before | after | first-letter)`, are written as text. `target-text()` of the content is a `REF` field of the target's first paragraph.
+- Inside `role="doc-toc"`, paragraphs get the `TOC1` to `TOC9` styles by list depth, and "Update table" rebuilds them from the headings. An empty `<nav role="doc-toc"></nav>` leaves Word to build the whole table. A table of contents laid out as a table stays a list of links.
+- `string()` follows the headings when headings of a single level set the string to `content()`; otherwise it shows the first value. The field repeats the whole heading paragraph, a number from `::before` included.
+- Word only knows widow control on or off: `orphans: 1` or `widows: 1` turns it off. `hyphens: auto` anywhere turns hyphenation on for the document, and other paragraphs opt out.
 
 ## How it works
 

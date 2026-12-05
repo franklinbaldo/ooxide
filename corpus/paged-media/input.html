@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!--
+  Paged media features: document properties, a table of contents, cross-references,
+  leaders, running headers from headings, widows, orphans and hyphenation.
+  Chrome does not render target-counter(), target-text(), leader() nor string(): the
+  reference PDF shows the page without them. Check the DOCX against the specification and
+  by hand in Word.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Operations handbook</title>
+<meta name="author" content="Operations team">
+<meta name="description" content="Availability, incidents and capacity.">
+<meta name="keywords" content="availability, incidents, capacity">
+<meta name="dcterms.subject" content="Operations">
+<meta name="dcterms.created" content="2026-12-05">
+<style>
+@page {
+  size: A4;
+  margin: 22mm 20mm;
+  @top-left { content: "Operations handbook"; font-size: 9px; color: #6b7280; }
+  @top-right { content: string(chapter); font-size: 9px; color: #6b7280; }
+  @bottom-center { content: counter(page) " / " counter(pages); font-size: 9px; color: #6b7280; }
+}
+body { font-family: Arial, sans-serif; font-size: 11px; line-height: 1.5; color: #374151; margin: 0; orphans: 3; widows: 3; }
+h1 { font-size: 24px; color: #111827; margin: 0 0 16px; }
+h2 { font-size: 16px; color: #111827; break-before: page; string-set: chapter content(); counter-increment: chapter; counter-reset: section; }
+h2::before { content: counter(chapter) ". "; }
+h3 { font-size: 13px; color: #111827; }
+p { text-align: justify; hyphens: auto; }
+.toc ol { list-style: none; padding: 0; margin: 0; }
+.toc ol ol { padding-left: 18px; }
+.toc li { margin: 4px 0; }
+.toc a { color: inherit; text-decoration: none; }
+.toc a::after { content: leader(dotted) target-counter(attr(href), page); }
+.see::after { content: " (chapter " target-counter(attr(href), chapter) ", page " target-counter(attr(href), page) ")"; }
+.named::after { content: " \201C" target-text(attr(href)) "\201D"; }
+.single { widows: 1; hyphens: manual; }
+</style>
+</head>
+<body>
+<h1>Operations handbook</h1>
+<nav role="doc-toc" class="toc">
+  <ol>
+    <li><a href="#availability">Availability</a>
+      <ol><li><a href="#budget">Error budget</a></li></ol></li>
+    <li><a href="#capacity">Capacity</a></li>
+    <li><a href="#on-call">On call</a></li>
+  </ol>
+</nav>
+<h2 id="availability">Availability</h2>
+<p>Capacity follows availability: <a class="see" href="#capacity">see the forecast</a>. Rehearsals are described in <a class="named" href="#on-call">the chapter</a>.</p>
+<p>The platform team reviewed availability every Monday and published the error budget with it. Regional figures replaced the global average, which had hidden two short outages in a single region. Characteristically uncompromising infrastructure requirements were rewritten in plainer language.</p>
+<p>Capacity planning now starts from measured demand instead of the previous year plus a margin. The forecast is compared with reality at the end of every month, and any difference above ten percent is explained in writing. Internationalization of the dashboards is planned for next year.</p>
+<p>Two runbooks were rehearsed with people who had never read them. Each rehearsal found a missing permission or an outdated command, and both documents are shorter now. The on-call rotation gained a second person during the migration weeks.</p>
+<p>The platform team reviewed availability every Monday and published the error budget with it. Regional figures replaced the global average, which had hidden two short outages in a single region. Characteristically uncompromising infrastructure requirements were rewritten in plainer language.</p>
+<p>Capacity planning now starts from measured demand instead of the previous year plus a margin. The forecast is compared with reality at the end of every month, and any difference above ten percent is explained in writing. Internationalization of the dashboards is planned for next year.</p>
+<h3 id="budget">Error budget</h3>
+<p>Capacity planning now starts from measured demand instead of the previous year plus a margin. The forecast is compared with reality at the end of every month, and any difference above ten percent is explained in writing. Internationalization of the dashboards is planned for next year.</p>
+<p>Two runbooks were rehearsed with people who had never read them. Each rehearsal found a missing permission or an outdated command, and both documents are shorter now. The on-call rotation gained a second person during the migration weeks.</p>
+<p>The platform team reviewed availability every Monday and published the error budget with it. Regional figures replaced the global average, which had hidden two short outages in a single region. Characteristically uncompromising infrastructure requirements were rewritten in plainer language.</p>
+<p>Capacity planning now starts from measured demand instead of the previous year plus a margin. The forecast is compared with reality at the end of every month, and any difference above ten percent is explained in writing. Internationalization of the dashboards is planned for next year.</p>
+<h2 id="capacity">Capacity</h2>
+<p>Capacity planning now starts from measured demand instead of the previous year plus a margin. The forecast is compared with reality at the end of every month, and any difference above ten percent is explained in writing. Internationalization of the dashboards is planned for next year.</p>
+<p>Two runbooks were rehearsed with people who had never read them. Each rehearsal found a missing permission or an outdated command, and both documents are shorter now. The on-call rotation gained a second person during the migration weeks.</p>
+<p>The platform team reviewed availability every Monday and published the error budget with it. Regional figures replaced the global average, which had hidden two short outages in a single region. Characteristically uncompromising infrastructure requirements were rewritten in plainer language.</p>
+<p>Capacity planning now starts from measured demand instead of the previous year plus a margin. The forecast is compared with reality at the end of every month, and any difference above ten percent is explained in writing. Internationalization of the dashboards is planned for next year.</p>
+<p>Two runbooks were rehearsed with people who had never read them. Each rehearsal found a missing permission or an outdated command, and both documents are shorter now. The on-call rotation gained a second person during the migration weeks.</p>
+<p>The platform team reviewed availability every Monday and published the error budget with it. Regional figures replaced the global average, which had hidden two short outages in a single region. Characteristically uncompromising infrastructure requirements were rewritten in plainer language.</p>
+<p>Capacity planning now starts from measured demand instead of the previous year plus a margin. The forecast is compared with reality at the end of every month, and any difference above ten percent is explained in writing. Internationalization of the dashboards is planned for next year.</p>
+<p>Two runbooks were rehearsed with people who had never read them. Each rehearsal found a missing permission or an outdated command, and both documents are shorter now. The on-call rotation gained a second person during the migration weeks.</p>
+<p class="single">This paragraph keeps manual hyphenation, with a soft hyphen in extra&shy;ordinarily long words, and may leave a single line at the top of a page.</p>
+<h2 id="on-call">On call</h2>
+<p>Two runbooks were rehearsed with people who had never read them. Each rehearsal found a missing permission or an outdated command, and both documents are shorter now. The on-call rotation gained a second person during the migration weeks.</p>
+<p>The platform team reviewed availability every Monday and published the error budget with it. Regional figures replaced the global average, which had hidden two short outages in a single region. Characteristically uncompromising infrastructure requirements were rewritten in plainer language.</p>
+<p>Capacity planning now starts from measured demand instead of the previous year plus a margin. The forecast is compared with reality at the end of every month, and any difference above ten percent is explained in writing. Internationalization of the dashboards is planned for next year.</p>
+<p>Two runbooks were rehearsed with people who had never read them. Each rehearsal found a missing permission or an outdated command, and both documents are shorter now. The on-call rotation gained a second person during the migration weeks.</p>
+<p>The platform team reviewed availability every Monday and published the error budget with it. Regional figures replaced the global average, which had hidden two short outages in a single region. Characteristically uncompromising infrastructure requirements were rewritten in plainer language.</p>
+<p>Capacity planning now starts from measured demand instead of the previous year plus a margin. The forecast is compared with reality at the end of every month, and any difference above ten percent is explained in writing. Internationalization of the dashboards is planned for next year.</p>
+<p>All data in this document is fictional.</p>
+</body>
+</html>

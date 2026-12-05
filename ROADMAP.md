@@ -102,7 +102,7 @@ Status: `todo`, `wip`, `done`.
 | T1 | Compatibility matrix | all | | S | todo |
 | T2 | LibreOffice smoke test in CI | all | | S | todo |
 
-Already done (do not redo): CSS cascade with layers, nesting, `var()`, `calc()`, `@property`, modern colors; flex and grid as layout tables or single paragraphs; tables with `rowspan`, `colspan`, repeated header rows; native lists and counters; `::before`, `::after`, `::marker`, `::first-letter`; hyperlinks and bookmarks; images and SVG (vector with PNG fallback); `@page` size and margins, margin boxes, `running()`, `@page :first`, `PAGE` and `NUMPAGES` fields; forced page breaks (`break-before`, `break-after`, `page-break-*`) and `break-inside: avoid`; `keep_next` from `break-after: avoid` and headings; East Asian fonts; diagnostics and strict mode; Composer plugin with prebuilt binaries.
+Already done (do not redo): CSS cascade with layers, nesting, `var()`, `calc()`, `@property`, modern colors; flex and grid as layout tables or single paragraphs; tables with `rowspan`, `colspan`, repeated header rows; native lists and counters; `::before`, `::after`, `::marker`, `::first-letter`; hyperlinks and bookmarks; images and SVG (vector with PNG fallback); `@page` size and margins, margin boxes, `running()`, `@page :first`, `PAGE` and `NUMPAGES` fields; document properties, cross-references, tables of contents, running headers from headings, widows, orphans and hyphenation (phase 1); forced page breaks (`break-before`, `break-after`, `page-break-*`) and `break-inside: avoid`; `keep_next` from `break-after: avoid` and headings; East Asian fonts; diagnostics and strict mode; Composer plugin with prebuilt binaries.
 
 ## Why these items
 
