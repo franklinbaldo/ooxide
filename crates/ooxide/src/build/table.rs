@@ -840,7 +840,10 @@ pub fn framed(builder: &mut Builder<'_>, element: ElementRef<'_>, styled: Styled
     builder.add_margin(style.margin[0], &style, basis);
 
     let (margin_left, margin_right) = builder.box_margins(&style, basis);
-    let width = (basis as f32 - margin_left - margin_right).round() as i32;
+    // Margins wider than the container leave a sliver: Word takes no negative width.
+    let width = (basis as f32 - margin_left - margin_right)
+        .max(TWIPS_PER_PX * 4.0)
+        .round() as i32;
     let context = builder.top().clone();
     let opacity = context.opacity * style.opacity;
     let shading = (!style.background_color.is_transparent()).then(|| {

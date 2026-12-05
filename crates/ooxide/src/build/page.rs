@@ -420,7 +420,7 @@ fn arrange(boxes: Vec<MarginBox>, width: i32) -> (Vec<Block>, i32, VerticalAlign
         .collect();
     let total: i32 = grid.iter().sum();
     if let Some(last) = grid.last_mut() {
-        *last += width - total;
+        *last = (*last + width - total).max(TWIPS_PER_PX as i32 * 4);
     }
 
     let mut height = 0;

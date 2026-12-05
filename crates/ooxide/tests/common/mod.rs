@@ -381,6 +381,14 @@ pub fn check_schema_order(document: &roxmltree::Document) -> Result<(), String> 
             continue;
         }
         let name = tag.name();
+        // Column widths are unsigned.
+        if name == "gridCol"
+            && node
+                .attribute((W, "w"))
+                .is_some_and(|width| width.starts_with('-'))
+        {
+            return Err("a w:gridCol has a negative width".into());
+        }
         if name == "tc"
             && node
                 .children()

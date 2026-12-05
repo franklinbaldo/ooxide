@@ -681,3 +681,14 @@ fn a_string_nothing_sets_is_empty() {
 
     assert!(!rendered.parts.contains_key("word/header1.xml"));
 }
+
+#[test]
+fn boxes_with_more_margin_than_room_never_get_a_negative_width() {
+    // `render` rejects a negative column width.
+    let rendered = render(
+        r#"<div style="width:40px"><div style="margin-left:80px;border:1px solid;padding:60px"><p>A</p><p>B</p></div></div>
+        <style>@page { @top-left { content: "a"; width: 900mm } @top-right { content: "b" } }</style>"#,
+    );
+
+    assert!(rendered.body().contains("<w:tbl>"));
+}
