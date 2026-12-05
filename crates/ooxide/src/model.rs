@@ -21,6 +21,9 @@ pub struct Document {
     pub title: Option<String>,
     pub language: Option<String>,
     pub metadata: Metadata,
+    /// Word must update the fields when it opens the document: their results, such as the
+    /// page of a cross-reference, cannot be known without laying the document out.
+    pub update_fields: bool,
     /// Some text hyphenates automatically: Word turns it on for the whole document, and the
     /// paragraphs that do not hyphenate opt out.
     pub hyphenation: bool,
@@ -153,12 +156,28 @@ pub struct ParagraphProps {
     /// Positive for a first-line indent, negative for a hanging one.
     pub indent_first: i32,
     pub align: Justification,
-    /// Right-aligned tab stops, in twips from the text column's left edge.
-    pub right_tabs: Vec<i32>,
+    /// Right-aligned tab stops.
+    pub right_tabs: Vec<TabStop>,
     pub outline_level: Option<u8>,
     pub rtl: bool,
     /// The run properties of the paragraph mark, which size an empty paragraph.
     pub mark: RunProps,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TabStop {
+    /// Twips from the text column's left edge.
+    pub position: i32,
+    /// What fills the space before the stop.
+    pub leader: Leader,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Leader {
+    #[default]
+    None,
+    Dot,
+    Underscore,
 }
 
 #[derive(Debug, Clone)]
@@ -171,15 +190,61 @@ pub enum Inline {
         target: LinkTarget,
         content: Vec<Inline>,
     },
-    /// `PAGE` or `NUMPAGES`.
+    /// A field Word computes, with the result shown until it does.
     Field {
-        instruction: &'static str,
+        field: Field,
+        result: String,
         props: RunProps,
     },
-    Bookmark {
-        name: String,
-        id: u32,
+    /// A cross-reference whose target may come later in the document: the builder replaces it
+    /// once the whole document is built, so the writer never sees it.
+    Reference {
+        reference: Box<Reference>,
+        props: RunProps,
     },
+    /// Every paragraph closes the bookmarks it opens.
+    BookmarkStart(Bookmark),
+    BookmarkEnd(u32),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Bookmark {
+    /// A valid and unique Word bookmark name.
+    pub name: Arc<str>,
+    pub id: u32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Field {
+    Page,
+    PageCount,
+    /// The page of a bookmark.
+    PageReference(Arc<str>),
+    /// The text of a bookmark.
+    TextReference(Arc<str>),
+}
+
+/// `target-counter()` or `target-text()`.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Reference {
+    /// The HTML id referred to; empty when the reference is not a fragment of the document.
+    pub target: String,
+    pub kind: ReferenceKind,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum ReferenceKind {
+    Page,
+    Counter { name: String, style: String },
+    Text(TargetText),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TargetText {
+    Content,
+    Before,
+    After,
+    FirstLetter,
 }
 
 #[derive(Debug, Clone)]

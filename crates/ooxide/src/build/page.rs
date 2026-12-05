@@ -161,7 +161,7 @@ fn page_size(value: &str, context: &LengthContext) -> Option<(i32, i32)> {
 
 enum Item {
     Text(String),
-    Field(&'static str),
+    Field(Field),
     Element(String),
 }
 
@@ -186,8 +186,8 @@ fn content_items(content: &str) -> Vec<Item> {
             .and_then(|rest| rest.strip_suffix(')'))
         {
             match arguments.split(',').next().unwrap_or_default().trim() {
-                "page" => items.push(Item::Field("PAGE")),
-                "pages" => items.push(Item::Field("NUMPAGES")),
+                "page" => items.push(Item::Field(Field::Page)),
+                "pages" => items.push(Item::Field(Field::PageCount)),
                 _ => {}
             }
         } else if let Some(arguments) = word
@@ -328,8 +328,9 @@ fn margin_box(
                 text,
                 props: props.clone(),
             })),
-            Item::Field(instruction) => paragraph.content.push(Inline::Field {
-                instruction,
+            Item::Field(field) => paragraph.content.push(Inline::Field {
+                field,
+                result: "1".to_string(),
                 props: props.clone(),
             }),
             Item::Element(name) => match builder.running.get(&name) {

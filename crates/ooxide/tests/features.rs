@@ -415,3 +415,154 @@ fn soft_hyphens_become_optional_hyphens() {
         "{body}"
     );
 }
+
+#[test]
+fn target_counter_of_the_page_is_a_pageref_field_word_updates_on_open() {
+    let rendered = render(
+        r##"<style>a::after { content: " (page " target-counter(attr(href), page) ")" }</style>
+        <p><a href="#part">Part</a></p><h2 id="part">Part</h2>"##,
+    );
+
+    let body = rendered.body();
+    assert!(body.contains(r"> PAGEREF part \h </w:instrText>"), "{body}");
+    assert!(body.contains("(page "), "{body}");
+    assert!(
+        rendered
+            .part("word/settings.xml")
+            .contains(r#"<w:updateFields w:val="true"/>"#)
+    );
+    // The bookmark surrounds the heading's text.
+    let start = body
+        .find(r#"<w:bookmarkStart w:id="1" w:name="part"/>"#)
+        .expect("start");
+    let end = body.find(r#"<w:bookmarkEnd w:id="1"/>"#).expect("end");
+    assert!(body[start..end].contains(">Part</w:t>"), "{body}");
+}
+
+#[test]
+fn documents_without_page_references_do_not_ask_to_update_fields() {
+    let rendered = render(
+        r##"<style>a::before { content: "see " target-text(attr(href)) ": " }</style>
+        <p><a href="#part">here</a></p><h2 id="part">The   second
+        part</h2>"##,
+    );
+
+    let body = rendered.body();
+    assert!(body.contains(r"> REF part \h </w:instrText>"), "{body}");
+    assert!(body.contains(">The second part</w:t>"), "{body}");
+    assert!(!rendered.part("word/settings.xml").contains("updateFields"));
+}
+
+#[test]
+fn a_ref_bookmark_starts_after_generated_text_before_it() {
+    let rendered = render(
+        r##"<style>h2::before { content: "No. " } a::after { content: target-text(attr(href), before) }</style>
+        <p><a href="#part">x</a></p><h2 id="part">Title</h2>"##,
+    );
+
+    let body = rendered.body();
+    let start = body.find("<w:bookmarkStart").expect("start");
+    assert!(body[..start].contains(">No. </w:t>"), "{body}");
+    assert!(body[start..].contains(">Title</w:t>"), "{body}");
+    assert_eq!(count(body, ">No. </w:t>"), 2, "{body}");
+}
+
+#[test]
+fn other_counters_and_pseudo_text_of_a_target_are_written_as_text() {
+    let rendered = render(
+        r##"<style>
+          h2 { counter-increment: section }
+          h2::before { content: counter(section, upper-roman) ". " }
+          a::after { content: " [" target-counter(attr(href), section, upper-roman) "|" target-text(attr(href), first-letter) "]" }
+        </style>
+        <p><a href="#two">x</a></p><h2>One</h2><h2 id="two">Two</h2>"##,
+    );
+
+    let body = rendered.body();
+    assert!(body.contains(" ["), "{body}");
+    assert!(body.contains(">II</w:t>"), "{body}");
+    assert!(body.contains(">T</w:t>"), "{body}");
+    assert!(!body.contains("instrText"), "{body}");
+}
+
+#[test]
+fn leaders_become_right_tabs_at_the_edge_of_the_box() {
+    for (leader, attribute) in [
+        ("dotted", r#" w:leader="dot""#),
+        ("solid", r#" w:leader="underscore""#),
+        ("space", ""),
+        ("'~'", r#" w:leader="dot""#),
+    ] {
+        let rendered = render(&format!(
+            r##"<style>@page {{ size: A4; margin: 20mm }} body {{ margin: 0 }} a::after {{ content: leader({leader}) "end" }}</style><p><a href="#x">x</a></p>"##
+        ));
+
+        let body = rendered.body();
+        // 210 mm less two margins of 20 mm.
+        assert!(
+            body.contains(&format!(
+                r#"<w:tab w:val="right"{attribute} w:pos="9638"/>"#
+            )),
+            "{leader}: {body}"
+        );
+        assert!(body.contains("<w:tab/>"), "{body}");
+        assert_eq!(rendered.has_diagnostic("content.leader"), leader == "'~'");
+    }
+}
+
+#[test]
+fn a_reference_to_a_missing_target_keeps_the_text_without_a_field() {
+    let rendered = render(
+        r##"<style>a::after { content: " p. " target-counter(attr(href), page) }</style>
+        <p><a href="#gone">x</a> <a href="#hidden">y</a></p><p id="hidden" style="display:none">z</p>"##,
+    );
+
+    let body = rendered.body();
+    assert!(body.contains(" p. "), "{body}");
+    assert!(!body.contains("instrText"), "{body}");
+    assert!(rendered.has_diagnostic("content.target"));
+}
+
+#[test]
+fn bookmark_names_are_valid_and_unique() {
+    let long = "a".repeat(60);
+    let rendered = render(&format!(
+        r##"<p><a href="#a-b">1</a><a href="#a_b">2</a><a href="#A_B">3</a><a href="#{long}">4</a></p>
+        <p id="a-b">1</p><p id="a_b">2</p><p id="A_B">3</p><p id="{long}">4</p><p id="a-b">again</p>"##
+    ));
+
+    let body = rendered.body();
+    for name in ["a_b", "a_b_2", "A_B_3", &long[..40]] {
+        assert!(
+            body.contains(&format!(r#"w:name="{name}""#)),
+            "{name}: {body}"
+        );
+        assert!(
+            body.contains(&format!(r#"w:anchor="{name}""#)),
+            "{name}: {body}"
+        );
+    }
+    assert_eq!(count(body, "<w:bookmarkStart"), 4);
+}
+
+#[test]
+fn targets_in_tables_rows_cells_and_inline_elements_get_bookmarks() {
+    let rendered = render(
+        r##"<p><a href="#t">t</a><a href="#r">r</a><a href="#c">c</a><a href="#s">s</a><a href="#e">e</a><a href="#f">f</a></p>
+        <table id="t"><tr><td>1</td></tr><tr id="r"><td id="c">2</td></tr></table>
+        <p>before <span id="s">inside</span> after<a id="e"></a></p>
+        <div style="display:flex"><div id="f"><p>item</p></div><div><p>other</p></div></div>"##,
+    );
+
+    let body = rendered.body();
+    for name in ["t", "r", "c", "s", "e", "f"] {
+        assert!(
+            body.contains(&format!(r#"w:name="{name}""#)),
+            "{name}: {body}"
+        );
+    }
+    let start = body.find(r#"w:name="s"/>"#).expect("start");
+    let end = start + body[start..].find("<w:bookmarkEnd").expect("end");
+    assert!(body[start..end].contains(">inside</w:t>"), "{body}");
+    assert!(!body[start..end].contains("after"), "{body}");
+}

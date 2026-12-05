@@ -1,13 +1,15 @@
 //! Generated content: `content` values and CSS counters.
 
-use crate::cascade::Styled;
 use crate::computed::ComputedStyle;
+use crate::diagnostics::Diagnostics;
+use crate::model::{Leader, Reference, ReferenceKind, TargetText};
 use crate::values::{split_top_level, unquote};
+use scraper::ElementRef;
 use std::collections::HashMap;
 
 /// CSS counters, scoped like the spec says: a `counter-reset` creates a counter for the
 /// element, its following siblings and their descendants.
-#[derive(Default)]
+#[derive(Default, Clone)]
 pub struct Counters {
     /// Counter instances by name: (depth of the parent of the element that created it, value).
     instances: HashMap<String, Vec<(usize, i32)>>,
@@ -59,7 +61,7 @@ impl Counters {
         self.depth -= 1;
     }
 
-    fn value(&self, name: &str) -> i32 {
+    pub fn value(&self, name: &str) -> i32 {
         self.instances
             .get(name)
             .and_then(|stack| stack.last())
@@ -93,21 +95,49 @@ fn pairs(text: &str, default: i32) -> Vec<(String, i32)> {
     out
 }
 
-/// The text of a `content` value for `::before` or `::after`.
-pub fn generated_text(
-    content: &str,
-    owner: &Styled,
-    counters: &Counters,
-    quote_depth: &mut usize,
-    language: Option<&str>,
-) -> String {
+/// One piece of a `content` value for `::before` or `::after`.
+#[derive(Debug, PartialEq)]
+pub enum Piece {
+    Text(String),
+    /// `leader()`: a tab to the right edge.
+    Leader(Leader),
+    /// `target-counter()` or `target-text()`.
+    Reference(Reference),
+}
+
+/// What evaluating a `content` value needs to know about the document.
+pub struct Scope<'a> {
+    /// The element the pseudo-element belongs to, for `attr()`.
+    pub element: ElementRef<'a>,
+    pub counters: &'a Counters,
+    pub quote_depth: &'a mut usize,
+    pub language: Option<&'a str>,
+    pub diagnostics: &'a mut Diagnostics,
+}
+
+/// The pieces of a `content` value, adjacent text merged.
+pub fn generated(content: &str, scope: &mut Scope<'_>) -> Vec<Piece> {
+    let mut pieces = Vec::new();
     let mut out = String::new();
     for item in split_top_level(content) {
-        if item.starts_with('"') || item.starts_with('\'') {
+        let special = if let Some(arguments) = function(item, "leader") {
+            Some(Piece::Leader(leader(arguments, scope.diagnostics)))
+        } else if let Some(arguments) = function(item, "target-counter") {
+            reference_counter(arguments, scope.element).map(Piece::Reference)
+        } else {
+            function(item, "target-text")
+                .map(|arguments| Piece::Reference(reference_text(arguments, scope.element)))
+        };
+        if let Some(special) = special {
+            if !out.is_empty() {
+                pieces.push(Piece::Text(std::mem::take(&mut out)));
+            }
+            pieces.push(special);
+        } else if item.starts_with('"') || item.starts_with('\'') {
             out.push_str(&unquote(item));
         } else if let Some(arguments) = function(item, "counter") {
             let parts: Vec<&str> = arguments.split(',').map(str::trim).collect();
-            let value = counters.value(parts[0]);
+            let value = scope.counters.value(parts[0]);
             out.push_str(&format_counter(
                 value,
                 parts.get(1).copied().unwrap_or("decimal"),
@@ -119,17 +149,20 @@ pub fn generated_text(
                 .map(|separator| unquote(separator))
                 .unwrap_or_default();
             let style = parts.get(2).copied().unwrap_or("decimal");
-            let values: Vec<String> = counters
+            let values: Vec<String> = scope
+                .counters
                 .values(parts[0])
                 .into_iter()
                 .map(|value| format_counter(value, style))
                 .collect();
             out.push_str(&values.join(&separator));
-        } else if let Some(name) = function(item, "attr") {
-            let name = name.split_whitespace().next().unwrap_or_default();
-            let _ = (name, owner);
+        } else if function(item, "attr").is_some() {
+            out.push_str(&string_value(item, scope.element));
         } else {
-            let french = language.is_some_and(|language| language.starts_with("fr"));
+            let french = scope
+                .language
+                .is_some_and(|language| language.starts_with("fr"));
+            let quote_depth = &mut *scope.quote_depth;
             match item {
                 "open-quote" => {
                     out.push_str(if (*quote_depth).is_multiple_of(2) {
@@ -157,24 +190,84 @@ pub fn generated_text(
             }
         }
     }
-    out
+    if !out.is_empty() {
+        pieces.push(Piece::Text(out));
+    }
+    pieces
 }
 
-/// `attr()` needs the element: resolved by the builder through this hook.
-pub fn attributes(content: &str, element: scraper::ElementRef<'_>) -> String {
-    let mut out = content.to_string();
-    for item in split_top_level(content) {
-        if let Some(name) = function(item, "attr") {
-            let name = name.split_whitespace().next().unwrap_or_default();
-            let value = element.value().attr(name).unwrap_or_default();
-            out = out.replacen(
-                item,
-                &format!("\"{}\"", value.replace('\\', "\\\\").replace('"', "\\\"")),
-                1,
-            );
-        }
+/// A string, `url()` or `attr()` value.
+pub fn string_value(item: &str, element: ElementRef<'_>) -> String {
+    if let Some(arguments) = function(item, "attr") {
+        let name = arguments.split([' ', ',']).next().unwrap_or_default();
+        element.value().attr(name).unwrap_or_default().to_string()
+    } else if let Some(url) = function(item, "url") {
+        unquote(url)
+    } else {
+        unquote(item)
     }
-    out
+}
+
+/// The id of a `#fragment`, or nothing.
+fn fragment(item: &str, element: ElementRef<'_>) -> String {
+    string_value(item, element)
+        .strip_prefix('#')
+        .unwrap_or_default()
+        .to_string()
+}
+
+fn reference_counter(arguments: &str, element: ElementRef<'_>) -> Option<Reference> {
+    let parts = split_commas_quoted(arguments);
+    let name = parts.get(1)?.trim();
+    let kind = if name == "page" {
+        ReferenceKind::Page
+    } else {
+        ReferenceKind::Counter {
+            name: name.to_string(),
+            style: parts
+                .get(2)
+                .map_or("decimal", |style| style.trim())
+                .to_string(),
+        }
+    };
+    Some(Reference {
+        target: fragment(parts[0].trim(), element),
+        kind,
+    })
+}
+
+fn reference_text(arguments: &str, element: ElementRef<'_>) -> Reference {
+    let parts = split_commas_quoted(arguments);
+    let part = match parts.get(1).map(|part| part.trim()) {
+        Some("before" | "content(before)") => TargetText::Before,
+        Some("after" | "content(after)") => TargetText::After,
+        Some("first-letter" | "content(first-letter)") => TargetText::FirstLetter,
+        _ => TargetText::Content,
+    };
+    Reference {
+        target: fragment(parts.first().map_or("", |part| part.trim()), element),
+        kind: ReferenceKind::Text(part),
+    }
+}
+
+fn leader(arguments: &str, diagnostics: &mut Diagnostics) -> Leader {
+    match arguments {
+        "dotted" => Leader::Dot,
+        "solid" => Leader::Underscore,
+        "space" => Leader::None,
+        string => match unquote(string).as_str() {
+            "." => Leader::Dot,
+            "_" => Leader::Underscore,
+            text if text.trim().is_empty() => Leader::None,
+            _ => {
+                diagnostics.info(
+                    "content.leader",
+                    "Word leaders are dots, lines or space: other strings become dots",
+                );
+                Leader::Dot
+            }
+        },
+    }
 }
 
 fn function<'t>(item: &'t str, name: &str) -> Option<&'t str> {

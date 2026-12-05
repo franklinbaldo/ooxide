@@ -359,8 +359,11 @@ fn settings(document: &Document, language: &str) -> String {
     if document.hyphenation {
         out.push_str("<w:autoHyphenation/>");
     }
+    out.push_str(r#"<w:characterSpacingControl w:val="doNotCompress"/>"#);
+    if document.update_fields {
+        out.push_str(r#"<w:updateFields w:val="true"/>"#);
+    }
     out.push_str(concat!(
-        r#"<w:characterSpacingControl w:val="doNotCompress"/>"#,
         r#"<w:compat>"#,
         r#"<w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/>"#,
         r#"<w:compatSetting w:name="overrideTableStyleFontSizeAndJustification" w:uri="http://schemas.microsoft.com/office/word" w:val="1"/>"#,

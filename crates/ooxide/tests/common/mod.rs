@@ -322,8 +322,59 @@ const SEQUENCES: &[(&str, &[&str])] = &[
     ),
 ];
 
+/// Bookmarks have unique names and one end each; complex fields nest properly.
+fn check_ranges(document: &roxmltree::Document) -> Result<(), String> {
+    let mut open = Vec::new();
+    let mut names = Vec::new();
+    // The fields begun, and whether their result has started.
+    let mut fields: Vec<bool> = Vec::new();
+    for node in document.descendants().filter(|node| node.is_element()) {
+        if node.tag_name().namespace() != Some(W) {
+            continue;
+        }
+        match node.tag_name().name() {
+            "bookmarkStart" => {
+                let name = node
+                    .attribute((W, "name"))
+                    .unwrap_or_default()
+                    .to_lowercase();
+                if name.is_empty() || name.chars().count() > 40 || names.contains(&name) {
+                    return Err(format!("invalid or repeated bookmark name {name:?}"));
+                }
+                names.push(name);
+                open.push(node.attribute((W, "id")));
+            }
+            "bookmarkEnd" => {
+                let id = node.attribute((W, "id"));
+                let Some(at) = open.iter().position(|open| *open == id) else {
+                    return Err(format!("bookmark {id:?} ends without starting"));
+                };
+                open.remove(at);
+            }
+            "fldChar" => match node.attribute((W, "fldCharType")) {
+                Some("begin") => fields.push(false),
+                Some("separate") => match fields.last_mut() {
+                    Some(separated @ false) => *separated = true,
+                    _ => return Err("a field separator without a field".into()),
+                },
+                _ => {
+                    if fields.pop() != Some(true) {
+                        return Err("a field end without a separated field".into());
+                    }
+                }
+            },
+            _ => {}
+        }
+    }
+    if !open.is_empty() || !fields.is_empty() {
+        return Err("a bookmark or a field is never closed".into());
+    }
+    Ok(())
+}
+
 /// Checks WordprocessingML child order, and that table cells end with a paragraph.
 pub fn check_schema_order(document: &roxmltree::Document) -> Result<(), String> {
+    check_ranges(document)?;
     for node in document.descendants().filter(|node| node.is_element()) {
         let tag = node.tag_name();
         if tag.namespace() != Some(W) {

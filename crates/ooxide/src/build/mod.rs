@@ -14,6 +14,7 @@ mod page;
 mod resources;
 mod svg;
 mod table;
+mod targets;
 
 use crate::Options;
 use crate::cascade::{Styled, Styler};
@@ -27,8 +28,9 @@ use crate::model::*;
 use crate::values::{LengthPct, LengthPctAuto, Rgba};
 use resources::Resources;
 use scraper::{ElementRef, Html, Node};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::sync::Arc;
+use targets::Targets;
 
 /// 1 CSS px = 0.75 pt = 15 twips.
 pub(crate) const TWIPS_PER_PX: f32 = 15.0;
@@ -43,6 +45,7 @@ pub fn build(html: &str, options: &Options, diagnostics: &mut Diagnostics) -> Do
     for sheet in &sheets {
         css::report(sheet, diagnostics);
     }
+    let targets = Targets::collect(&dom, &sheets);
     let setup = page::setup(&sheets, diagnostics);
     let viewport = (
         setup.page.content_width() as f32 / TWIPS_PER_PX,
@@ -61,8 +64,9 @@ pub fn build(html: &str, options: &Options, diagnostics: &mut Diagnostics) -> Do
         flows: Vec::new(),
         boxes: Vec::new(),
         running: HashMap::new(),
-        anchors: link_targets(&dom),
-        bookmark_id: 0,
+        targets,
+        carried: Vec::new(),
+        running_depth: 0,
         counters: content::Counters::default(),
         quote_depth: 0,
         link_instance: 0,
@@ -101,6 +105,8 @@ pub fn build(html: &str, options: &Options, diagnostics: &mut Diagnostics) -> Do
     if let Some(first) = &setup.first_boxes {
         page::first_page(&mut builder, first);
     }
+
+    targets::resolve(&mut builder);
 
     builder.document
 }
@@ -151,16 +157,6 @@ fn collect_stylesheets(
     sheets
 }
 
-/// Ids that a link points to, which become bookmarks.
-fn link_targets(dom: &Html) -> HashSet<String> {
-    let selector = scraper::Selector::parse("a[href^='#']").expect("valid selector");
-    dom.select(&selector)
-        .filter_map(|link| link.value().attr("href"))
-        .map(|href| href[1..].to_string())
-        .filter(|id| !id.is_empty())
-        .collect()
-}
-
 /// Vertical space between two blocks, collapsing margins like CSS: adjoining positive margins
 /// keep the largest, negative ones the most negative, and padding or borders stop collapsing.
 #[derive(Debug, Default, Clone, Copy)]
@@ -207,7 +203,8 @@ struct Flow {
     page_break: bool,
     /// The numbering of the list item whose first paragraph is not written yet.
     marker: Option<(u32, u8)>,
-    bookmarks: Vec<String>,
+    /// Bookmarks that start with the next paragraph.
+    bookmarks: Vec<Bookmark>,
 }
 
 #[derive(Default)]
@@ -223,7 +220,7 @@ struct OpenParagraph {
     /// Set by a flex row laid out as a line: its `justify-content`, and the right tab stop
     /// that pushes its last item to the end.
     align: Option<Justification>,
-    right_tabs: Vec<i32>,
+    right_tabs: Vec<TabStop>,
 }
 
 /// A block box the builder is inside of.
@@ -294,7 +291,7 @@ pub(crate) struct InlineContext {
 #[derive(Clone)]
 enum LinkTargetRef {
     External(u32),
-    Bookmark(String),
+    Bookmark(Arc<str>),
 }
 
 /// An image of the document: its index, and its natural size in px.
@@ -310,8 +307,12 @@ pub(crate) struct Builder<'a> {
     boxes: Vec<BoxContext>,
     /// Running elements by name, built when met in the document.
     running: HashMap<String, (Vec<Block>, Arc<ComputedStyle>)>,
-    anchors: HashSet<String>,
-    bookmark_id: u32,
+    /// The elements cross-references and links point to.
+    targets: Targets,
+    /// Bookmarks that start in the next flow, such as a table row's.
+    carried: Vec<Bookmark>,
+    /// Inside a running element, which headers repeat: it holds no bookmark.
+    running_depth: usize,
     counters: content::Counters,
     quote_depth: usize,
     link_instance: u32,
@@ -386,13 +387,7 @@ impl<'a> Builder<'a> {
         }
         if !flow.bookmarks.is_empty() {
             let mut paragraph = Paragraph::default();
-            for name in flow.bookmarks.drain(..) {
-                self.bookmark_id += 1;
-                paragraph.content.push(Inline::Bookmark {
-                    name,
-                    id: self.bookmark_id,
-                });
-            }
+            targets::wrap(&mut paragraph.content, std::mem::take(&mut flow.bookmarks));
             flow.blocks.push(Block::Paragraph(paragraph));
         }
         flow.blocks
@@ -452,14 +447,20 @@ impl<'a> Builder<'a> {
         self.counters.enter(style);
 
         let name = element.value().name();
-        let id = element
-            .value()
-            .id()
-            .filter(|id| self.anchors.contains(*id))
-            .map(str::to_string);
-        if let Some(id) = &id {
-            self.flow().bookmarks.push(id.clone());
+        // A block's bookmark surrounds its first paragraph, an inline element's its content.
+        let block = !matches!(name, "br" | "wbr")
+            && (is_block_level(style)
+                || matches!(style.position, Position::Absolute | Position::Fixed));
+        let mut inline_bookmark = None;
+        if let Some(bookmark) = self.visit(element, &styled, true) {
+            if block {
+                self.flow().bookmarks.push(bookmark);
+            } else {
+                inline_bookmark = Some(bookmark.id);
+                self.open_bookmark(bookmark, &inline.link);
+            }
         }
+        let style = &styled.style;
 
         match name {
             "br" => self.line_break(style),
@@ -494,6 +495,9 @@ impl<'a> Builder<'a> {
             }
         }
 
+        if let Some(id) = inline_bookmark {
+            self.close_bookmark(id, &inline.link);
+        }
         self.counters.leave();
         self.depth -= 1;
     }
@@ -537,7 +541,7 @@ impl<'a> Builder<'a> {
         {
             self.link_instance += 1;
             let target = if let Some(anchor) = href.strip_prefix('#') {
-                (!anchor.is_empty()).then(|| LinkTargetRef::Bookmark(anchor.to_string()))
+                (!anchor.is_empty()).then(|| LinkTargetRef::Bookmark(self.targets.name(anchor)))
             } else if href.starts_with("javascript:") {
                 None
             } else {
@@ -564,9 +568,9 @@ impl<'a> Builder<'a> {
             return bars::dot(self, styled, &inline);
         }
         self.inline_spacing(style, &inline, parent, 3);
-        self.generated(element, styled, styled.before.as_ref(), &inline);
+        self.generated(element, styled.before.as_ref(), &inline);
         self.children(element, styled, &inline);
-        self.generated(element, styled, styled.after.as_ref(), &inline);
+        self.generated(element, styled.after.as_ref(), &inline);
         self.inline_spacing(style, &inline, parent, 1);
     }
 
@@ -620,7 +624,10 @@ impl<'a> Builder<'a> {
                 if between && index == count - 1 {
                     let tab = self.top().indent_left + self.top().width;
                     let paragraph = self.open_paragraph();
-                    paragraph.right_tabs.push(tab);
+                    paragraph.right_tabs.push(TabStop {
+                        position: tab,
+                        leader: Leader::None,
+                    });
                     paragraph.content.push(Inline::Tab(props));
                     paragraph.after_space = true;
                 } else if gap > 0.0 && space > 0.0 {
@@ -684,7 +691,6 @@ impl<'a> Builder<'a> {
     fn generated(
         &mut self,
         element: ElementRef<'_>,
-        owner: &Styled,
         style: Option<&ComputedStyle>,
         inline: &InlineContext,
     ) {
@@ -697,20 +703,18 @@ impl<'a> Builder<'a> {
         };
         // `::before { counter-increment: … }` counts like an element would.
         self.counters.enter(style);
-        let content = if content.contains("attr(") {
-            content::attributes(&content, element)
-        } else {
-            content.to_string()
-        };
-        let text = content::generated_text(
+        let pieces = content::generated(
             &content,
-            owner,
-            &self.counters,
-            &mut self.quote_depth,
-            self.document.language.as_deref(),
+            &mut content::Scope {
+                element,
+                counters: &self.counters,
+                quote_depth: &mut self.quote_depth,
+                language: self.document.language.as_deref(),
+                diagnostics: self.diagnostics,
+            },
         );
         self.counters.leave();
-        if text.is_empty() {
+        if pieces.is_empty() {
             return;
         }
         let mut inline = inline.clone();
@@ -724,10 +728,42 @@ impl<'a> Builder<'a> {
         inline.decoration = merge_decoration(inline.decoration, style);
         if is_block_level(style) {
             self.flush();
-            self.text(&text, style, &inline);
+            self.pieces(pieces, style, &inline);
             self.flush();
         } else {
-            self.text(&text, style, &inline);
+            self.pieces(pieces, style, &inline);
+        }
+    }
+
+    /// Writes generated content in the open paragraph.
+    fn pieces(
+        &mut self,
+        pieces: Vec<content::Piece>,
+        style: &ComputedStyle,
+        inline: &InlineContext,
+    ) {
+        for piece in pieces {
+            match piece {
+                content::Piece::Text(text) => self.text(&text, style, inline),
+                content::Piece::Leader(leader) => {
+                    let props = self.run_props(style, inline);
+                    let position = self.top().indent_left + self.top().width;
+                    self.open_paragraph()
+                        .right_tabs
+                        .push(TabStop { position, leader });
+                    self.push_inline(Inline::Tab(props), &inline.link);
+                }
+                content::Piece::Reference(reference) => {
+                    let props = self.run_props(style, inline);
+                    self.push_inline(
+                        Inline::Reference {
+                            reference: Box::new(reference),
+                            props,
+                        },
+                        &inline.link,
+                    );
+                }
+            }
         }
     }
 
@@ -807,7 +843,8 @@ impl<'a> Builder<'a> {
         if matches!(element.value().name(), "input" | "select" | "textarea") {
             self.form_control(element, &styled, &inline);
         }
-        self.generated(element, &styled, styled.before.as_ref(), &inline);
+        self.generated(element, styled.before.as_ref(), &inline);
+        self.start_bookmark_here(element);
         if matches!(element.value().name(), "input" | "select" | "textarea") {
             // Written above as the control's value.
         } else if table::is_inline_row(self, element, &styled) {
@@ -815,7 +852,7 @@ impl<'a> Builder<'a> {
         } else {
             self.children(element, &styled, &inline);
         }
-        self.generated(element, &styled, styled.after.as_ref(), &inline);
+        self.generated(element, styled.after.as_ref(), &inline);
         self.flush();
         self.flow().first_letter = None;
 
@@ -1048,7 +1085,9 @@ impl<'a> Builder<'a> {
         let style = Arc::new(styled.style.clone());
         let mut inner = styled;
         inner.style.margin = [LengthPctAuto::Length(LengthPct::ZERO); 4];
+        self.running_depth += 1;
         self.block_box(element, inner);
+        self.running_depth -= 1;
         let blocks = self.finish_flow();
         self.boxes = saved;
         self.running
@@ -1268,31 +1307,7 @@ impl<'a> Builder<'a> {
         paragraph.after_space = ends_with_space;
         paragraph.visible |= visible;
 
-        let content = match link {
-            Some((instance, target)) => {
-                let continues = paragraph.link == Some(*instance)
-                    && matches!(paragraph.content.last(), Some(Inline::Link { .. }));
-                if !continues {
-                    let target = match target {
-                        LinkTargetRef::External(index) => LinkTarget::External(*index),
-                        LinkTargetRef::Bookmark(name) => LinkTarget::Bookmark(name.clone()),
-                    };
-                    paragraph.content.push(Inline::Link {
-                        target,
-                        content: Vec::new(),
-                    });
-                }
-                paragraph.link = Some(*instance);
-                match paragraph.content.last_mut() {
-                    Some(Inline::Link { content, .. }) => content,
-                    _ => unreachable!("a link was just pushed"),
-                }
-            }
-            None => {
-                paragraph.link = None;
-                &mut paragraph.content
-            }
-        };
+        let content = link_content(paragraph, link);
         if let Some(Inline::Run(last)) = content.last_mut()
             && last.props == *props
         {
@@ -1357,6 +1372,14 @@ impl<'a> Builder<'a> {
         }
     }
 
+    /// Appends visible inline content that is not text.
+    fn push_inline(&mut self, inline: Inline, link: &Option<(u32, LinkTargetRef)>) {
+        let paragraph = self.open_paragraph();
+        paragraph.visible = true;
+        paragraph.after_space = false;
+        link_content(paragraph, link).push(inline);
+    }
+
     /// Writes the open paragraph, if it has content.
     fn flush(&mut self) {
         let Some(flow) = self.flows.last_mut() else {
@@ -1368,17 +1391,19 @@ impl<'a> Builder<'a> {
 
         trim_trailing_space(&mut open.content);
         // A line break ending a paragraph adds no line in CSS, unless it is all there is.
-        if matches!(open.content.last(), Some(Inline::Break(_))) {
-            let only_breaks = open
-                .content
-                .iter()
-                .all(|inline| matches!(inline, Inline::Break(_)));
-            open.content.pop();
-            if only_breaks && open.content.is_empty() {
-                open.visible = true;
+        if let Some(last) = open.content.iter().rposition(|inline| !is_bookmark(inline))
+            && matches!(open.content[last], Inline::Break(_))
+        {
+            open.content.remove(last);
+            if open.content.iter().all(is_bookmark) {
+                // The break was all there was.
+                let others = open.content.len();
+                open.visible |= others == 0;
             }
         }
         if !open.visible && !open.images {
+            // The bookmarks of content that shows nothing move to the next paragraph.
+            targets::starts(&open.content, &mut flow.bookmarks);
             return;
         }
         let mut props = self.paragraph_props(open.images);
@@ -1386,22 +1411,13 @@ impl<'a> Builder<'a> {
             props.align = align;
         }
         props.right_tabs = open.right_tabs;
+        props.right_tabs.sort_by_key(|tab| tab.position);
+        props.right_tabs.dedup_by_key(|tab| tab.position);
+        let mut content = open.content;
         let flow = self.flow();
-        let mut paragraph = Paragraph {
-            props,
-            content: Vec::with_capacity(open.content.len() + 2),
-        };
-        for name in flow.bookmarks.drain(..) {
-            paragraph.content.push(Inline::Bookmark { name, id: 0 });
-        }
-        paragraph.content.extend(open.content);
-        for inline in &mut paragraph.content {
-            if let Inline::Bookmark { id, .. } = inline {
-                self.bookmark_id += 1;
-                *id = self.bookmark_id;
-            }
-        }
-        self.flow().blocks.push(Block::Paragraph(paragraph));
+        targets::wrap(&mut content, std::mem::take(&mut flow.bookmarks));
+        flow.blocks
+            .push(Block::Paragraph(Paragraph { props, content }));
     }
 
     /// Paragraph properties from the innermost box, the flow's pending space and breaks.
@@ -1480,30 +1496,17 @@ impl<'a> Builder<'a> {
             spacer.props.line = Some(LineSpacing::Exact(gap.max(20)));
             spacer.props.mark.size = 2;
             spacer.props.page_break_before = page_break;
-            for name in flow.bookmarks.drain(..) {
-                spacer.content.push(Inline::Bookmark { name, id: 0 });
-            }
-            self.push_block(Block::Paragraph(spacer));
+            self.flow().blocks.push(Block::Paragraph(spacer));
         }
-        let names: Vec<String> = std::mem::take(&mut self.flow().bookmarks);
         let mut table = table;
-        if !names.is_empty()
-            && let Some(Block::Paragraph(first)) = table
-                .rows
-                .first_mut()
-                .and_then(|row| row.cells.first_mut())
-                .and_then(|cell| cell.blocks.first_mut())
-        {
-            for name in names {
-                first.content.insert(0, Inline::Bookmark { name, id: 0 });
+        let bookmarks = std::mem::take(&mut self.flow().bookmarks);
+        if !bookmarks.is_empty() {
+            match targets::first_paragraph(&mut table) {
+                Some(first) => targets::wrap(&mut first.content, bookmarks),
+                None => self.flow().bookmarks = bookmarks,
             }
         }
-        self.push_block(Block::Table(table));
-    }
-
-    fn push_block(&mut self, mut block: Block) {
-        number_bookmarks(&mut block, &mut self.bookmark_id);
-        self.flow().blocks.push(block);
+        self.flow().blocks.push(Block::Table(table));
     }
 
     /// Builds the content of `element` into a new flow of `width` twips, as a table cell.
@@ -1518,13 +1521,16 @@ impl<'a> Builder<'a> {
         layout: bool,
     ) -> Vec<Block> {
         self.flow_in(styled, width, backdrop, |builder, inline| {
+            if let Some(bookmark) = builder.visit(element, styled, false) {
+                builder.flow().bookmarks.push(bookmark);
+            }
             if layout {
                 let table = table::layout_table(builder, element, styled, width);
                 builder.push_table(table);
             } else {
-                builder.generated(element, styled, styled.before.as_ref(), inline);
+                builder.generated(element, styled.before.as_ref(), inline);
                 builder.children(element, styled, inline);
-                builder.generated(element, styled, styled.after.as_ref(), inline);
+                builder.generated(element, styled.after.as_ref(), inline);
             }
         })
     }
@@ -1539,7 +1545,10 @@ impl<'a> Builder<'a> {
     ) -> Vec<Block> {
         let parent = self.top().clone();
         let style = &styled.style;
-        self.flows.push(Flow::default());
+        self.flows.push(Flow {
+            bookmarks: std::mem::take(&mut self.carried),
+            ..Flow::default()
+        });
         self.boxes.push(BoxContext {
             style: Arc::new(style.clone()),
             indent_left: 0,
@@ -1760,6 +1769,35 @@ pub(crate) fn is_block_level(style: &ComputedStyle) -> bool {
         || style.float != Float::None
 }
 
+/// Where content of `link` goes in a paragraph: its hyperlink, opened when needed, or the
+/// paragraph itself.
+fn link_content<'p>(
+    paragraph: &'p mut OpenParagraph,
+    link: &Option<(u32, LinkTargetRef)>,
+) -> &'p mut Vec<Inline> {
+    let Some((instance, target)) = link else {
+        paragraph.link = None;
+        return &mut paragraph.content;
+    };
+    let continues = paragraph.link == Some(*instance)
+        && matches!(paragraph.content.last(), Some(Inline::Link { .. }));
+    if !continues {
+        let target = match target {
+            LinkTargetRef::External(index) => LinkTarget::External(*index),
+            LinkTargetRef::Bookmark(name) => LinkTarget::Bookmark(name.to_string()),
+        };
+        paragraph.content.push(Inline::Link {
+            target,
+            content: Vec::new(),
+        });
+    }
+    paragraph.link = Some(*instance);
+    match paragraph.content.last_mut() {
+        Some(Inline::Link { content, .. }) => content,
+        _ => unreachable!("a link was just pushed"),
+    }
+}
+
 /// Whether an element holds inline content only (one paragraph at most).
 fn only_inline_content(element: ElementRef<'_>) -> bool {
     const BLOCKS: &[&str] = &[
@@ -1833,8 +1871,12 @@ fn merge_decoration(mut decoration: Decoration, style: &ComputedStyle) -> Decora
     decoration
 }
 
+fn is_bookmark(inline: &Inline) -> bool {
+    matches!(inline, Inline::BookmarkStart(_) | Inline::BookmarkEnd(_))
+}
+
 fn trim_trailing_space(content: &mut [Inline]) {
-    let Some(last) = content.last_mut() else {
+    let Some(last) = content.iter_mut().rev().find(|inline| !is_bookmark(inline)) else {
         return;
     };
     match last {
@@ -1844,28 +1886,6 @@ fn trim_trailing_space(content: &mut [Inline]) {
         }
         Inline::Link { content, .. } => trim_trailing_space(content),
         _ => {}
-    }
-}
-
-fn number_bookmarks(block: &mut Block, counter: &mut u32) {
-    match block {
-        Block::Paragraph(paragraph) => {
-            for inline in &mut paragraph.content {
-                if let Inline::Bookmark { id, .. } = inline
-                    && *id == 0
-                {
-                    *counter += 1;
-                    *id = *counter;
-                }
-            }
-        }
-        Block::Table(table) => {
-            for cell in table.rows.iter_mut().flat_map(|row| row.cells.iter_mut()) {
-                for block in &mut cell.blocks {
-                    number_bookmarks(block, counter);
-                }
-            }
-        }
     }
 }
 

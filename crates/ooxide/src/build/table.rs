@@ -26,6 +26,7 @@ struct SourceCell<'d> {
 }
 
 struct SourceRow<'d> {
+    element: ElementRef<'d>,
     styled: Styled,
     group: Option<Styled>,
     /// Rows of one row group share it.
@@ -53,7 +54,7 @@ pub fn table(builder: &mut Builder<'_>, element: ElementRef<'_>, styled: Styled)
             if child_styled.style.caption_bottom {
                 captions_after.push(child);
             } else {
-                builder.block_box(child, child_styled);
+                caption_box(builder, child, child_styled);
             }
         }
     }
@@ -118,10 +119,17 @@ pub fn table(builder: &mut Builder<'_>, element: ElementRef<'_>, styled: Styled)
 
     for caption in captions_after {
         let caption_styled = builder.styler.style(caption, &styled, false);
-        builder.block_box(caption, caption_styled);
+        caption_box(builder, caption, caption_styled);
     }
     builder.add_margin(style.margin[2], &style, basis);
     builder.break_after(&style, start);
+}
+
+fn caption_box(builder: &mut Builder<'_>, element: ElementRef<'_>, styled: Styled) {
+    if let Some(bookmark) = builder.visit(element, &styled, false) {
+        builder.flow().bookmarks.push(bookmark);
+    }
+    builder.block_box(element, styled);
 }
 
 fn collect_rows<'d>(
@@ -203,6 +211,7 @@ fn row<'d>(
         });
     }
     (!cells.is_empty() || styled.style.display == Display::TableRow).then_some(SourceRow {
+        element,
         styled,
         group,
         group_id: 0,
@@ -607,6 +616,17 @@ fn build_table(
                     .over(table_background.unwrap_or(backdrop))
             });
         let row_height = builder.length_auto(row.styled.style.height, &row.styled.style, basis);
+        // The bookmark of a row, and of its group for the first one, starts in its first cell.
+        if first_of_group
+            && let Some(group) = &row.group
+            && let Some(parent) = row.element.parent().and_then(ElementRef::wrap)
+            && let Some(bookmark) = builder.visit(parent, group, false)
+        {
+            builder.carried.push(bookmark);
+        }
+        if let Some(bookmark) = builder.visit(row.element, &row.styled, false) {
+            builder.carried.push(bookmark);
+        }
 
         let mut cells: Vec<(usize, Cell)> = Vec::new();
         for (column, columns_spanned, borders, shading, width) in continuing[row_index].drain(..) {

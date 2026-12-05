@@ -1,7 +1,7 @@
 //! Blocks and inline content as WordprocessingML, in the element order the schema requires.
 
 use super::styles::{StyleSet, push_fonts};
-use super::xml::{bookmark_name, push_escaped};
+use super::xml::push_escaped;
 use crate::model::*;
 use crate::values::Rgba;
 use std::fmt::Write;
@@ -87,8 +87,17 @@ impl Writer<'_> {
         }
         if !props.right_tabs.is_empty() {
             out.push_str("<w:tabs>");
-            for position in &props.right_tabs {
-                let _ = write!(out, r#"<w:tab w:val="right" w:pos="{position}"/>"#);
+            for tab in &props.right_tabs {
+                let leader = match tab.leader {
+                    Leader::None => "",
+                    Leader::Dot => r#" w:leader="dot""#,
+                    Leader::Underscore => r#" w:leader="underscore""#,
+                };
+                let _ = write!(
+                    out,
+                    r#"<w:tab w:val="right"{leader} w:pos="{}"/>"#,
+                    tab.position
+                );
             }
             out.push_str("</w:tabs>");
         }
@@ -188,29 +197,37 @@ impl Writer<'_> {
                 write_run_props(&mut self.out, props, base);
                 self.out.push_str("<w:tab/></w:r>");
             }
-            Inline::Field { instruction, props } => {
-                // A complex field: every part carries the run properties, which consumers
-                // honor more consistently than those of a simple field.
-                let run = |content: &str, out: &mut String| {
-                    out.push_str("<w:r>");
-                    write_run_props(out, props, base);
-                    out.push_str(content);
-                    out.push_str("</w:r>");
+            Inline::Field {
+                field,
+                result,
+                props,
+            } => {
+                let instruction = match field {
+                    Field::Page => "PAGE".to_string(),
+                    Field::PageCount => "NUMPAGES".to_string(),
+                    Field::PageReference(name) => format!("PAGEREF {name} \\h"),
+                    Field::TextReference(name) => format!("REF {name} \\h"),
                 };
-                run(r#"<w:fldChar w:fldCharType="begin"/>"#, &mut self.out);
-                run(
-                    &format!(r#"<w:instrText xml:space="preserve"> {instruction} </w:instrText>"#),
-                    &mut self.out,
-                );
-                run(r#"<w:fldChar w:fldCharType="separate"/>"#, &mut self.out);
-                run("<w:t>1</w:t>", &mut self.out);
-                run(r#"<w:fldChar w:fldCharType="end"/>"#, &mut self.out);
+                self.field_begin(&instruction, props, base);
+                self.out.push_str("<w:r>");
+                write_run_props(&mut self.out, props, base);
+                push_text(&mut self.out, result);
+                self.out.push_str("</w:r>");
+                self.field_end(props, base);
             }
-            Inline::Bookmark { name, id } => {
-                self.out.push_str(r#"<w:bookmarkStart w:id=""#);
-                let _ = write!(self.out, r#"{id}" w:name=""#);
-                push_escaped(&mut self.out, &bookmark_name(name));
-                let _ = write!(self.out, r#""/><w:bookmarkEnd w:id="{id}"/>"#);
+            // Resolved by the builder.
+            Inline::Reference { .. } => {}
+            Inline::BookmarkStart(bookmark) => {
+                let _ = write!(
+                    self.out,
+                    r#"<w:bookmarkStart w:id="{}" w:name=""#,
+                    bookmark.id
+                );
+                push_escaped(&mut self.out, &bookmark.name);
+                self.out.push_str(r#""/>"#);
+            }
+            Inline::BookmarkEnd(id) => {
+                let _ = write!(self.out, r#"<w:bookmarkEnd w:id="{id}"/>"#);
             }
             Inline::Link { target, content } => {
                 match target {
@@ -219,7 +236,7 @@ impl Writer<'_> {
                     }
                     LinkTarget::Bookmark(name) => {
                         self.out.push_str(r#"<w:hyperlink w:anchor=""#);
-                        push_escaped(&mut self.out, &bookmark_name(name));
+                        push_escaped(&mut self.out, name);
                         self.out.push_str(r#"">"#);
                     }
                 }
@@ -230,6 +247,28 @@ impl Writer<'_> {
             }
             Inline::Image(drawing) => self.drawing(drawing),
         }
+    }
+
+    /// The start of a complex field, up to its result. Every part carries the run properties,
+    /// which consumers honor more consistently than those of a simple field.
+    fn field_begin(&mut self, instruction: &str, props: &RunProps, base: &RunProps) {
+        self.field_part(r#"<w:fldChar w:fldCharType="begin"/>"#, props, base);
+        let mut text = String::from(r#"<w:instrText xml:space="preserve"> "#);
+        push_escaped(&mut text, instruction);
+        text.push_str(" </w:instrText>");
+        self.field_part(&text, props, base);
+        self.field_part(r#"<w:fldChar w:fldCharType="separate"/>"#, props, base);
+    }
+
+    fn field_end(&mut self, props: &RunProps, base: &RunProps) {
+        self.field_part(r#"<w:fldChar w:fldCharType="end"/>"#, props, base);
+    }
+
+    fn field_part(&mut self, content: &str, props: &RunProps, base: &RunProps) {
+        self.out.push_str("<w:r>");
+        write_run_props(&mut self.out, props, base);
+        self.out.push_str(content);
+        self.out.push_str("</w:r>");
     }
 
     fn drawing(&mut self, drawing: &Drawing) {
