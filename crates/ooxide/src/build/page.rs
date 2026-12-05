@@ -163,6 +163,8 @@ enum Item {
     Text(String),
     Field(Field),
     Element(String),
+    /// `string(name, position)`.
+    String(String, String),
 }
 
 fn content_items(content: &str) -> Vec<Item> {
@@ -194,7 +196,11 @@ fn content_items(content: &str) -> Vec<Item> {
             .strip_prefix("string(")
             .and_then(|rest| rest.strip_suffix(')'))
         {
-            let _ = arguments;
+            let mut parts = arguments.split(',').map(str::trim);
+            items.push(Item::String(
+                parts.next().unwrap_or_default().to_string(),
+                parts.next().unwrap_or("first").to_string(),
+            ));
         }
     }
     items
@@ -333,6 +339,11 @@ fn margin_box(
                 result: "1".to_string(),
                 props: props.clone(),
             }),
+            Item::String(name, position) => {
+                paragraph
+                    .content
+                    .extend(builder.string_reference(&name, &position, &props));
+            }
             Item::Element(name) => match builder.running.get(&name) {
                 Some((running, _)) => {
                     if !paragraph.content.is_empty() {
@@ -481,7 +492,7 @@ pub fn estimate_height(blocks: &[Block], width: i32) -> i32 {
                             font = run_font.clone();
                         }
                     }
-                    Inline::Field { .. } => characters += 2,
+                    Inline::Field { result, .. } => characters += result.chars().count(),
                     Inline::Break(_) => breaks += 1,
                     _ => {}
                 });

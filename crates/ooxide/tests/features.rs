@@ -633,3 +633,51 @@ fn a_toc_laid_out_as_a_table_stays_a_list_of_links() {
     assert!(!rendered.body().contains("TOC \\o"));
     assert!(rendered.has_diagnostic("toc.layout"));
 }
+
+#[test]
+fn a_string_set_by_headings_becomes_a_styleref_field() {
+    let rendered = render(
+        r#"<style>h2 { string-set: chapter content() }
+        @page { @top-left { content: string(chapter) } @top-right { content: string(chapter, last) } }</style>
+        <h2>First</h2><p>Text</p><h2>Second</h2>"#,
+    );
+
+    let header = rendered.part("word/header1.xml");
+    assert!(
+        header.contains(r#"> STYLEREF &quot;heading 2&quot; </w:instrText>"#),
+        "{header}"
+    );
+    assert!(
+        header.contains(r#"> STYLEREF &quot;heading 2&quot; \l </w:instrText>"#),
+        "{header}"
+    );
+    assert_eq!(count(header, ">Second</w:t>"), 2, "{header}");
+    assert!(!rendered.has_diagnostic("page.string"));
+}
+
+#[test]
+fn other_strings_show_their_first_value() {
+    for style in [
+        "p, h2 { string-set: chapter content() }",
+        "h2 { counter-increment: c; string-set: chapter counter(c) '. ' content() }",
+        "h2, h3 { string-set: chapter content() }",
+    ] {
+        let rendered = render(&format!(
+            r#"<style>{style} @page {{ @top-center {{ content: string(chapter) }} }}</style>
+            <h2>First</h2><h3>Second</h3><p>Third</p>"#
+        ));
+
+        let header = rendered.part("word/header1.xml");
+        assert!(!header.contains("STYLEREF"), "{style}: {header}");
+        assert!(header.contains("First"), "{style}: {header}");
+        assert!(rendered.has_diagnostic("page.string"), "{style}");
+    }
+}
+
+#[test]
+fn a_string_nothing_sets_is_empty() {
+    let rendered =
+        render(r#"<style>@page { @top-center { content: string(chapter) } }</style><p>Text</p>"#);
+
+    assert!(!rendered.parts.contains_key("word/header1.xml"));
+}

@@ -228,6 +228,11 @@ pub enum Field {
     PageReference(Arc<str>),
     /// The text of a bookmark.
     TextReference(Arc<str>),
+    /// The text of the nearest paragraph of a style, the first or the last one of the page.
+    StyleReference {
+        style: Arc<str>,
+        last: bool,
+    },
 }
 
 /// `target-counter()` or `target-text()`.

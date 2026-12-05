@@ -1,10 +1,10 @@
 //! The elements links and cross-references point to: their Word bookmarks, and what
 //! `target-counter()` and `target-text()` read from them.
 
-use super::content::{self, Counters, Piece};
+use super::content::{self, Counters};
 use super::{Builder, LinkTargetRef, link_content};
 use crate::cascade::Styled;
-use crate::computed::Display;
+use crate::computed::{ComputedStyle, Display};
 use crate::css::Sheet;
 use crate::model::*;
 use crate::ooxml::xml::bookmark_name;
@@ -23,11 +23,11 @@ struct Target {
     seen: Option<Seen>,
 }
 
-struct Seen {
-    counters: Counters,
-    text: String,
-    before: String,
-    after: String,
+pub(super) struct Seen {
+    pub counters: Counters,
+    pub text: String,
+    pub before: String,
+    pub after: String,
 }
 
 /// Referenced elements, by HTML id.
@@ -136,17 +136,31 @@ impl Builder<'_> {
         if self.running_depth > 0 || styled.style.display == Display::None {
             return None;
         }
+        self.named_strings(element, styled, entered);
         let id = element.value().id()?;
         if self.targets.0.get(id)?.seen.is_some() {
             return None;
         }
+        let seen = self.snapshot(element, styled, entered);
+        let target = self.targets.0.get_mut(id)?;
+        target.seen = Some(seen);
+        Some(target.bookmark.clone())
+    }
+
+    /// What other places of the document can read from an element: its text, its generated
+    /// content and the counters at that point.
+    pub(super) fn snapshot(
+        &mut self,
+        element: ElementRef<'_>,
+        styled: &Styled,
+        entered: bool,
+    ) -> Seen {
         let mut counters = self.counters.clone();
         if !entered {
             counters.enter(&styled.style);
         }
         let mut quote_depth = self.quote_depth;
-        let mut text_of = |style: Option<&crate::computed::ComputedStyle>,
-                           counters: &mut Counters| {
+        let mut text_of = |style: Option<&ComputedStyle>, counters: &mut Counters| {
             let Some(content) = style
                 .filter(|style| style.display != Display::None)
                 .and_then(|style| {
@@ -166,13 +180,7 @@ impl Builder<'_> {
                     diagnostics: self.diagnostics,
                 },
             );
-            pieces
-                .into_iter()
-                .filter_map(|piece| match piece {
-                    Piece::Text(text) => Some(text),
-                    _ => None,
-                })
-                .collect()
+            content::text(pieces)
         };
         // The counters of `::before` count for the element, as for its heading number.
         let before = text_of(styled.before.as_ref(), &mut counters);
@@ -183,14 +191,12 @@ impl Builder<'_> {
             .split_ascii_whitespace()
             .collect::<Vec<_>>()
             .join(" ");
-        let target = self.targets.0.get_mut(id)?;
-        target.seen = Some(Seen {
+        Seen {
             counters,
             text,
             before,
             after,
-        });
-        Some(target.bookmark.clone())
+        }
     }
 
     /// Starts the bookmark of an inline element where the next content goes.
@@ -373,12 +379,7 @@ fn resolve_inlines(builder: &mut Builder<'_>, content: &mut [Inline], update: &m
                         ReferenceKind::Text(TargetText::Before) => text(seen.before.clone(), props),
                         ReferenceKind::Text(TargetText::After) => text(seen.after.clone(), props),
                         ReferenceKind::Text(TargetText::FirstLetter) => {
-                            let end = seen
-                                .text
-                                .char_indices()
-                                .find(|(_, character)| character.is_alphanumeric())
-                                .map_or(0, |(index, letter)| index + letter.len_utf8());
-                            text(seen.text[..end].to_string(), props)
+                            text(content::first_letter(&seen.text).to_string(), props)
                         }
                     },
                     None => {

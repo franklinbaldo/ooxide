@@ -189,6 +189,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 | `target-counter()`, `target-text()`, `leader()` | Cross-references as `PAGEREF` and `REF` fields, tab leaders |
 | `role="doc-toc"` | A table of contents Word can update |
 | `orphans`, `widows`, `hyphens`, `&shy;` | Widow control on or off, automatic and optional hyphenation |
+| `string-set`, `string()` | Running headers; a `STYLEREF` field when headings of one level set the string |
 | `<img>`, SVG files, inline `<svg>` | Pictures; SVG stays vector (Word 2016 and later), with the page's CSS baked in |
 | Empty bars, progress bars, status dots | Shaded rows of exact height, colored glyphs |
 | `@page`, margin boxes, `@page :first`, `counter(page)`, `running()` | Page setup, headers and footers, a distinct first page, page number fields |

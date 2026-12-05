@@ -299,6 +299,7 @@ pub struct ComputedStyle {
     pub counter_reset: Option<Arc<str>>,
     pub counter_increment: Option<Arc<str>>,
     pub counter_set: Option<Arc<str>>,
+    pub string_set: Option<Arc<str>>,
     pub opacity: f32,
     /// The product of `zoom` on this element and its ancestors.
     pub zoom: f32,
@@ -388,6 +389,7 @@ impl ComputedStyle {
             counter_reset: None,
             counter_increment: None,
             counter_set: None,
+            string_set: None,
             opacity: 1.0,
             zoom: 1.0,
             svg_paint: SvgPaint::default(),
@@ -984,6 +986,7 @@ fn apply(
         "counter-increment" => {
             style.counter_increment = (value != "none").then(|| Arc::from(value))
         }
+        "string-set" => style.string_set = (value != "none").then(|| Arc::from(value)),
         "counter-set" => style.counter_set = (value != "none").then(|| Arc::from(value)),
         "opacity" => {
             style.opacity = if let Some(percent) = value.strip_suffix('%') {

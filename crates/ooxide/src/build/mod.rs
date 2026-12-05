@@ -12,6 +12,7 @@ mod fonts;
 mod metadata;
 mod page;
 mod resources;
+mod strings;
 mod svg;
 mod table;
 mod targets;
@@ -67,6 +68,7 @@ pub fn build(html: &str, options: &Options, diagnostics: &mut Diagnostics) -> Do
         running: HashMap::new(),
         targets,
         carried: Vec::new(),
+        strings: strings::Strings::default(),
         toc: None,
         running_depth: 0,
         counters: content::Counters::default(),
@@ -313,6 +315,8 @@ pub(crate) struct Builder<'a> {
     targets: Targets,
     /// Inside a table of contents: the list depth around it.
     toc: Option<u8>,
+    /// The named strings of `string-set`, for the margin boxes.
+    strings: strings::Strings,
     /// Bookmarks that start in the next flow, such as a table row's.
     carried: Vec<Bookmark>,
     /// Inside a running element, which headers repeat: it holds no bookmark.

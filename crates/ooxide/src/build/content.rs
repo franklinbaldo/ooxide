@@ -196,6 +196,26 @@ pub fn generated(content: &str, scope: &mut Scope<'_>) -> Vec<Piece> {
     pieces
 }
 
+/// The text of generated pieces, without leaders and cross-references.
+pub fn text(pieces: Vec<Piece>) -> String {
+    pieces
+        .into_iter()
+        .filter_map(|piece| match piece {
+            Piece::Text(text) => Some(text),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The first letter of a text, with the punctuation before it.
+pub fn first_letter(text: &str) -> &str {
+    let end = text
+        .char_indices()
+        .find(|(_, character)| character.is_alphanumeric())
+        .map_or(0, |(index, letter)| index + letter.len_utf8());
+    &text[..end]
+}
+
 /// A string, `url()` or `attr()` value.
 pub fn string_value(item: &str, element: ElementRef<'_>) -> String {
     if let Some(arguments) = function(item, "attr") {

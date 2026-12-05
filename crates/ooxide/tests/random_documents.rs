@@ -111,6 +111,9 @@ const STYLES: &[&str] = &[
     "content:target-text(attr(href)) leader('~') target-counter(attr(href), x, upper-roman)",
     "content:target-text(attr(data-ref), before) target-counter(\"#target\", page)",
     "content:target-counter() target-text() leader()",
+    "string-set:s content()",
+    "string-set:s content(before) ' ' counter(x), t attr(id) content(first-letter)",
+    "string-set:s",
     "orphans:1",
     "widows:9",
     "orphans:-1;widows:99999999999",
@@ -254,7 +257,9 @@ impl Generator {
                 self.pick(STYLES)
             ));
         }
-        out.push_str("@page { @bottom-center { content: counter(page) } }</style></head><body>");
+        out.push_str("h3 { string-set: h content() } ");
+        out.push_str("@page { @top-center { content: string(s, last) string(h) string(t, first-except) string() } ");
+        out.push_str("@bottom-center { content: counter(page) } }</style></head><body>");
         for _ in 0..self.random.usize(1..8) {
             self.node(&mut out, 0);
         }

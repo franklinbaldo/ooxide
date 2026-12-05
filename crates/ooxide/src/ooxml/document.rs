@@ -207,6 +207,10 @@ impl Writer<'_> {
                     Field::PageCount => "NUMPAGES".to_string(),
                     Field::PageReference(name) => format!("PAGEREF {name} \\h"),
                     Field::TextReference(name) => format!("REF {name} \\h"),
+                    Field::StyleReference { style, last } => {
+                        let switch = if *last { " \\l" } else { "" };
+                        format!("STYLEREF \"{style}\"{switch}")
+                    }
                 };
                 self.field_begin(&instruction, props, base);
                 self.out.push_str("<w:r>");
