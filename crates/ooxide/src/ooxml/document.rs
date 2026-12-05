@@ -527,6 +527,19 @@ pub fn section(out: &mut String, document: &Document) {
     if document.footer.is_some() {
         out.push_str(r#"<w:footerReference w:type="default" r:id="rIdFooter"/>"#);
     }
+    if let Some(first) = &document.first_page {
+        if first.header.is_some() {
+            out.push_str(r#"<w:headerReference w:type="first" r:id="rIdHeaderFirst"/>"#);
+        }
+        if first.footer.is_some() {
+            out.push_str(r#"<w:footerReference w:type="first" r:id="rIdFooterFirst"/>"#);
+        }
+    }
+    let title_page = if document.first_page.is_some() {
+        "<w:titlePg/>"
+    } else {
+        ""
+    };
     let orientation = if page.width > page.height {
         r#" w:orient="landscape""#
     } else {
@@ -535,7 +548,7 @@ pub fn section(out: &mut String, document: &Document) {
     let [top, right, bottom, left] = page.margin;
     let _ = write!(
         out,
-        r#"<w:pgSz w:w="{}" w:h="{}"{orientation}/><w:pgMar w:top="{top}" w:right="{right}" w:bottom="{bottom}" w:left="{left}" w:header="{}" w:footer="{}" w:gutter="0"/><w:cols w:space="720"/></w:sectPr>"#,
+        r#"<w:pgSz w:w="{}" w:h="{}"{orientation}/><w:pgMar w:top="{top}" w:right="{right}" w:bottom="{bottom}" w:left="{left}" w:header="{}" w:footer="{}" w:gutter="0"/><w:cols w:space="720"/>{title_page}</w:sectPr>"#,
         page.width, page.height, page.header_distance, page.footer_distance
     );
 }

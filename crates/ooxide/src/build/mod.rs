@@ -95,6 +95,9 @@ pub fn build(html: &str, options: &Options, diagnostics: &mut Diagnostics) -> Do
     builder.document.body = builder.finish_flow();
 
     page::margin_boxes(&mut builder, &setup.margin_boxes);
+    if let Some(first) = &setup.first_boxes {
+        page::first_page(&mut builder, first);
+    }
 
     builder.document
 }

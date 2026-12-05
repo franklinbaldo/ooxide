@@ -13,16 +13,21 @@ use crate::values::{self, LengthContext, split_top_level, unquote};
 use rustc_hash::FxHashMap as HashMap;
 use std::sync::Arc;
 
+pub type MarginBoxes = Vec<(String, Vec<Declaration>)>;
+
 pub struct Setup {
     pub page: Page,
-    pub margin_boxes: Vec<(String, Vec<Declaration>)>,
+    pub margin_boxes: MarginBoxes,
+    /// The margin boxes of the first page, when `@page :first` changes them.
+    pub first_boxes: Option<MarginBoxes>,
 }
 
 const MM: f32 = 1440.0 / 25.4;
 
 pub fn setup(sheets: &[Arc<Sheet>], diagnostics: &mut Diagnostics) -> Setup {
     let mut page = Page::default();
-    let mut margin_boxes: Vec<(String, Vec<Declaration>)> = Vec::new();
+    let mut margin_boxes: MarginBoxes = Vec::new();
+    let mut first: MarginBoxes = Vec::new();
     let context = LengthContext {
         font_size: 16.0,
         root_font_size: 16.0,
@@ -31,6 +36,16 @@ pub fn setup(sheets: &[Arc<Sheet>], diagnostics: &mut Diagnostics) -> Setup {
     let mut size_set = false;
 
     for rule in sheets.iter().flat_map(|sheet| sheet.pages.iter()) {
+        if rule.selector.as_deref() == Some("first") {
+            if !rule.declarations.is_empty() {
+                diagnostics.info(
+                    "page.first",
+                    "@page :first changes only the margin boxes: Word keeps one page size and margins",
+                );
+            }
+            merge(&mut first, &rule.margin_boxes);
+            continue;
+        }
         if let Some(selector) = &rule.selector {
             diagnostics.info(
                 "page.selector",
@@ -66,19 +81,35 @@ pub fn setup(sheets: &[Arc<Sheet>], diagnostics: &mut Diagnostics) -> Setup {
                     .max(0.0) as i32;
             }
         }
-        for (name, declarations) in &rule.margin_boxes {
-            match margin_boxes
-                .iter_mut()
-                .find(|(existing, _)| existing == name)
-            {
-                Some((_, existing)) => existing.extend(declarations.iter().cloned()),
-                None => margin_boxes.push((name.clone(), declarations.clone())),
-            }
-        }
+        merge(&mut margin_boxes, &rule.margin_boxes);
     }
+    let first_boxes = (!first.is_empty()).then(|| {
+        let mut boxes = margin_boxes.clone();
+        merge(&mut boxes, &first);
+        boxes
+    });
     let _ = size_set;
 
-    Setup { page, margin_boxes }
+    Setup {
+        page,
+        margin_boxes,
+        first_boxes,
+    }
+}
+
+/// Adds the margin boxes of one `@page` rule: later declarations win.
+fn merge(boxes: &mut MarginBoxes, added: &[(String, Vec<Declaration>)]) {
+    for (name, declarations) in added {
+        match boxes.iter_mut().find(|(existing, _)| existing == name) {
+            Some((_, existing)) => {
+                for declaration in declarations {
+                    existing.retain(|earlier| earlier.name != declaration.name);
+                    existing.push(declaration.clone());
+                }
+            }
+            None => boxes.push((name.clone(), declarations.clone())),
+        }
+    }
 }
 
 fn page_size(value: &str, context: &LengthContext) -> Option<(i32, i32)> {
@@ -178,6 +209,33 @@ struct MarginBox {
 
 /// Builds the header and footer from the margin boxes, and places them like CSS would.
 pub fn margin_boxes(builder: &mut Builder<'_>, boxes: &[(String, Vec<Declaration>)]) {
+    let (header, footer) = header_and_footer(builder, boxes);
+    if let Some((blocks, distance)) = header {
+        builder.document.page.header_distance = distance;
+        builder.document.header = Some(blocks);
+    }
+    if let Some((blocks, distance)) = footer {
+        builder.document.page.footer_distance = distance;
+        builder.document.footer = Some(blocks);
+    }
+}
+
+/// The header and footer of the first page.
+pub fn first_page(builder: &mut Builder<'_>, boxes: &[(String, Vec<Declaration>)]) {
+    let (header, footer) = header_and_footer(builder, boxes);
+    builder.document.first_page = Some(FirstPage {
+        header: header.map(|(blocks, _)| blocks),
+        footer: footer.map(|(blocks, _)| blocks),
+    });
+}
+
+type Placed = Option<(Vec<Block>, i32)>;
+
+fn header_and_footer(
+    builder: &mut Builder<'_>,
+    boxes: &[(String, Vec<Declaration>)],
+) -> (Placed, Placed) {
+    let mut placed: [Placed; 2] = [None, None];
     for (edge, names) in [
         ("top", ["top-left", "top-center", "top-right"]),
         ("bottom", ["bottom-left", "bottom-center", "bottom-right"]),
@@ -219,15 +277,10 @@ pub fn margin_boxes(builder: &mut Builder<'_>, boxes: &[(String, Vec<Declaration
             ("top", VerticalAlign::Top) => 0,
             _ => free / 2,
         };
-        let distance = distance.max(180);
-        if edge == "top" {
-            builder.document.page.header_distance = distance;
-            builder.document.header = Some(blocks);
-        } else {
-            builder.document.page.footer_distance = distance;
-            builder.document.footer = Some(blocks);
-        }
+        placed[usize::from(edge == "bottom")] = Some((blocks, distance.max(180)));
     }
+    let [header, footer] = placed;
+    (header, footer)
 }
 
 fn margin_box(

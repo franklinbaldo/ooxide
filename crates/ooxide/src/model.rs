@@ -13,6 +13,8 @@ pub struct Document {
     pub page: Page,
     pub header: Option<Vec<Block>>,
     pub footer: Option<Vec<Block>>,
+    /// The header and footer of the first page, when `@page :first` makes them differ.
+    pub first_page: Option<FirstPage>,
     pub lists: Vec<List>,
     pub images: Vec<Image>,
     pub links: Vec<String>,
@@ -29,6 +31,13 @@ pub struct Page {
     /// Distance from the top edge to the header, and from the bottom edge to the footer.
     pub header_distance: i32,
     pub footer_distance: i32,
+}
+
+/// Blank where `None`.
+#[derive(Debug, Clone, Default)]
+pub struct FirstPage {
+    pub header: Option<Vec<Block>>,
+    pub footer: Option<Vec<Block>>,
 }
 
 impl Default for Page {

@@ -54,8 +54,24 @@ pub fn write(document: &Document) -> Result<Vec<u8>, Error> {
         let _ = write!(writer.out, "</w:{root}>");
         std::mem::take(&mut writer.out)
     };
-    let header = document.header.as_deref().map(|blocks| part("hdr", blocks));
-    let footer = document.footer.as_deref().map(|blocks| part("ftr", blocks));
+    let mut story = |name: &'static str, root: &str, blocks: Option<&[Block]>| {
+        blocks.map(|blocks| (name, part(root, blocks)))
+    };
+    let first = document.first_page.as_ref();
+    let stories = [
+        story("header1", "hdr", document.header.as_deref()),
+        story("footer1", "ftr", document.footer.as_deref()),
+        story(
+            "header2",
+            "hdr",
+            first.and_then(|first| first.header.as_deref()),
+        ),
+        story(
+            "footer2",
+            "ftr",
+            first.and_then(|first| first.footer.as_deref()),
+        ),
+    ];
 
     let relationships = relationships(document);
     let mut parts: Vec<(String, Vec<u8>, bool)> = vec![
@@ -103,19 +119,11 @@ pub fn write(document: &Document) -> Result<Vec<u8>, Error> {
             true,
         ));
     }
-    if let Some(header) = header {
-        parts.push(("word/header1.xml".into(), header.into_bytes(), true));
+    for (name, xml) in stories.into_iter().flatten() {
+        parts.push((format!("word/{name}.xml"), xml.into_bytes(), true));
         parts.push((
-            "word/_rels/header1.xml.rels".into(),
+            format!("word/_rels/{name}.xml.rels"),
             relationships.parts.clone().into_bytes(),
-            true,
-        ));
-    }
-    if let Some(footer) = footer {
-        parts.push(("word/footer1.xml".into(), footer.into_bytes(), true));
-        parts.push((
-            "word/_rels/footer1.xml.rels".into(),
-            relationships.parts.into_bytes(),
             true,
         ));
     }
@@ -204,16 +212,6 @@ fn content_types(document: &Document) -> String {
             !document.lists.is_empty(),
         ),
         (
-            "/word/header1.xml",
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml",
-            document.header.is_some(),
-        ),
-        (
-            "/word/footer1.xml",
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml",
-            document.footer.is_some(),
-        ),
-        (
             "/docProps/core.xml",
             "application/vnd.openxmlformats-package.core-properties+xml",
             true,
@@ -232,6 +230,12 @@ fn content_types(document: &Document) -> String {
             );
         }
     }
+    for (_, kind, name) in story_relationships(document) {
+        let _ = write!(
+            out,
+            r#"<Override PartName="/word/{name}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.{kind}+xml"/>"#
+        );
+    }
     out.push_str("</Types>");
     out
 }
@@ -240,6 +244,32 @@ struct Relationships {
     document: String,
     /// Images and links, for headers and footers.
     parts: String,
+}
+
+/// The headers and footers of the document: relationship id, kind and part name.
+fn story_relationships(document: &Document) -> Vec<(&'static str, &'static str, &'static str)> {
+    let first = document.first_page.as_ref();
+    [
+        (
+            document.header.is_some(),
+            ("rIdHeader", "header", "header1"),
+        ),
+        (
+            document.footer.is_some(),
+            ("rIdFooter", "footer", "footer1"),
+        ),
+        (
+            first.is_some_and(|first| first.header.is_some()),
+            ("rIdHeaderFirst", "header", "header2"),
+        ),
+        (
+            first.is_some_and(|first| first.footer.is_some()),
+            ("rIdFooterFirst", "footer", "footer2"),
+        ),
+    ]
+    .into_iter()
+    .filter_map(|(present, story)| present.then_some(story))
+    .collect()
 }
 
 fn relationships(document: &Document) -> Relationships {
@@ -276,16 +306,10 @@ fn relationships(document: &Document) -> Relationships {
             r#"<Relationship Id="rIdNumbering" Type="{MAIN}/numbering" Target="numbering.xml"/>"#
         );
     }
-    if document.header.is_some() {
+    for (id, kind, name) in story_relationships(document) {
         let _ = write!(
             main,
-            r#"<Relationship Id="rIdHeader" Type="{MAIN}/header" Target="header1.xml"/>"#
-        );
-    }
-    if document.footer.is_some() {
-        let _ = write!(
-            main,
-            r#"<Relationship Id="rIdFooter" Type="{MAIN}/footer" Target="footer1.xml"/>"#
+            r#"<Relationship Id="{id}" Type="{MAIN}/{kind}" Target="{name}.xml"/>"#
         );
     }
     main.push_str(&shared);

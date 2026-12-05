@@ -268,3 +268,26 @@ fn utilities_beat_base_resets_and_renders_are_reproducible() {
         assert_eq!(render(html).document(), first.document());
     }
 }
+
+#[test]
+fn a_first_page_rule_gives_the_cover_its_own_header_and_footer() {
+    let rendered = render(
+        r#"<style>
+            @page { @top-center { content: "Running title" } @bottom-center { content: counter(page) } }
+            @page :first { @top-center { content: none } @bottom-center { content: "Cover" } }
+        </style><p>Body</p>"#,
+    );
+
+    let document = rendered.document();
+    assert!(document.contains("<w:titlePg/>"), "{document}");
+    assert!(document.contains(r#"w:type="first" r:id="rIdFooterFirst""#));
+    // The first page has no header: Word shows none for a first-page section without one.
+    assert!(!document.contains("rIdHeaderFirst"));
+    assert!(rendered.part("word/header1.xml").contains("Running title"));
+    assert!(rendered.part("word/footer2.xml").contains("Cover"));
+    assert!(
+        rendered
+            .part("[Content_Types].xml")
+            .contains("/word/footer2.xml")
+    );
+}

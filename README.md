@@ -128,7 +128,25 @@ php artisan vendor:publish --tag=ooxide-config
 
 Laravel uses `public_path()` as the default base directory. The engine does not read files outside this directory or fetch resources over the network. You can also provide file contents explicitly with `resources`, or with `resource($reference, $contents)` in Laravel.
 
-Some of the CSS mappings currently implemented include `@page` for page size and margins; its margin boxes can become Word headers and footers, and `counter(page)` / `counter(pages)` become pagination fields. CSS `flex` and `grid` containers are represented as Word tables. This is not a full browser layout engine, so check the diagnostics and review the result in Word.
+The `binary` value is optional: the one installed by the Composer plugin is used by default.
+
+### What the engine does with your CSS
+
+| HTML and CSS | In Word |
+| --- | --- |
+| Cascade, `@layer`, nesting, `var()`, `calc()`, `@property`, `oklch()`, `color-mix()` (Tailwind 4) | Resolved before anything is written |
+| Headings, paragraphs, margin collapsing | Heading styles (navigation pane, table of contents), paragraph spacing |
+| Boxes with borders, padding, background | Bordered and shaded paragraphs, or a single-cell table |
+| `flex`, `grid` | Layout tables; a row that only aligns content (icon + label, badges, `justify-between`) becomes one paragraph |
+| `table`, `rowspan`, `colspan`, `border-collapse` | Native tables with merged cells and repeated header rows |
+| Lists, CSS counters, `::before`, `::after`, `::marker`, `::first-letter` | Native numbering and text |
+| `<a href>`, anchors | Hyperlinks and bookmarks |
+| `<img>`, SVG files, inline `<svg>` | Pictures; SVG stays vector (Word 2016 and later), with the page's CSS baked in |
+| Empty bars, progress bars, status dots | Shaded rows of exact height, colored glyphs |
+| `@page`, margin boxes, `@page :first`, `counter(page)`, `running()` | Page setup, headers and footers, a distinct first page, page number fields |
+| `break-before`, `break-inside: avoid` | Page breaks, rows kept whole |
+
+Word has no equivalent for rounded corners, box shadows, absolute positioning or floating boxes: they are approximated or placed in the flow, and reported in the diagnostics. `strict` mode fails instead. Review the result in Word for documents whose layout matters.
 
 ### Use the Rust library
 
@@ -171,13 +189,13 @@ Run it with:
 cargo bench -p ooxide --bench render
 ```
 
-Measured on **December 4, 2026**, on an **Apple M2 (8 cores)** with **Rust 1.99.1**. Criterion used a 1-second warm-up and a 3-second measurement per document; the table gives the midpoint estimate.
+Measured on **December 5, 2026**, on an **Apple M2 (8 cores)** with **Rust 1.99.1**. Criterion used a 1-second warm-up and a 3-second measurement per document; the table gives the midpoint estimate.
 
 | Document | HTML size | Measured time |
 | --- | ---: | ---: |
-| `plain-invoice` | 7.5 kB | 1.51 ms |
-| `tailwind-report` | 17.7 kB | 2.14 ms |
-| `showcase` | 51.6 kB | 11.97 ms |
+| `plain-invoice` | 7.5 kB | 1.65 ms |
+| `tailwind-report` | 17.7 kB | 2.02 ms |
+| `showcase` | 51.6 kB | 8.82 ms |
 
 The intervals are the bounds reported by Criterion for this run; results vary by processor, operating system, and system load. For a visual comparison with the corpus reference PDFs, see [`tools/compare.sh`](tools/compare.sh).
 
@@ -220,6 +238,8 @@ cargo fmt --all --check
 cargo clippy --all-targets -- -D warnings
 cargo test
 cargo build --release && composer install && vendor/bin/phpunit
+tools/compare.sh                 # corpus pages: Chrome on the left, the DOCX in LibreOffice on the right
+dotnet run --project tools/validate -- file.docx   # Open XML SDK schema validation (runs in CI)
 ```
 
 Releases: bump `version` in `Cargo.toml`, then push a `v<version>` tag. The release workflow builds the seven binaries, publishes them with their `SHA256SUMS`, and Packagist picks up the tag.
