@@ -1256,7 +1256,7 @@ impl<'a> Builder<'a> {
     ) {
         let visible = text.chars().any(|character| character != ' ');
         let mut props = props.clone();
-        props.east_asia = fonts::east_asian_font(&text);
+        props.east_asia = fonts::east_asian_script(&text);
         let props = &props;
         let paragraph = self.open_paragraph();
         paragraph.after_space = ends_with_space;

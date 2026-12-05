@@ -55,6 +55,8 @@ impl Page {
 }
 
 #[derive(Debug, Clone)]
+// Paragraphs are the common case: boxing them would cost an allocation each.
+#[allow(clippy::large_enum_variant)]
 pub enum Block {
     Paragraph(Paragraph),
     Table(Table),
@@ -188,7 +190,7 @@ pub enum VerticalPosition {
 pub struct RunProps {
     pub font: Option<Arc<str>>,
     /// The font of Chinese, Japanese and Korean characters, when the run holds some.
-    pub east_asia: Option<&'static str>,
+    pub east_asia: Option<EastAsia>,
     /// Half-points.
     pub size: u32,
     pub bold: bool,
@@ -262,6 +264,24 @@ pub struct Row {
     pub height: Option<i32>,
     /// The height is the exact one, whatever the content.
     pub exact_height: bool,
+}
+
+/// The script of East Asian text, which picks the font Word draws it with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EastAsia {
+    Japanese,
+    Korean,
+    Chinese,
+}
+
+impl EastAsia {
+    pub fn font(self) -> &'static str {
+        match self {
+            EastAsia::Japanese => "MS Mincho",
+            EastAsia::Korean => "Malgun Gothic",
+            EastAsia::Chinese => "SimSun",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

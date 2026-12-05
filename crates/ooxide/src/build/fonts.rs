@@ -1,5 +1,6 @@
 //! Font families as Word knows them.
 
+use crate::model::EastAsia;
 use std::sync::Arc;
 
 /// Fonts every Word installation has, on Windows and on macOS.
@@ -77,16 +78,16 @@ pub fn resolve(families: &[Arc<str>]) -> Arc<str> {
         .unwrap_or_else(|| Arc::from("Times New Roman"))
 }
 
-/// The Office font for the East Asian characters of `text`, judged by the first one: kana
-/// mean Japanese, hangul Korean, and ideographs alone are taken as Chinese.
-pub fn east_asian_font(text: &str) -> Option<&'static str> {
+/// The script of the East Asian characters of `text`: kana mean Japanese, hangul Korean, and
+/// ideographs alone are taken as Chinese.
+pub fn east_asian_script(text: &str) -> Option<EastAsia> {
     let mut ideographs = false;
     for character in text.chars() {
         match character {
             '\u{3040}'..='\u{30ff}' | '\u{31f0}'..='\u{31ff}' | '\u{ff66}'..='\u{ff9f}' => {
-                return Some("MS Mincho");
+                return Some(EastAsia::Japanese);
             }
-            '\u{1100}'..='\u{11ff}' | '\u{ac00}'..='\u{d7af}' => return Some("Malgun Gothic"),
+            '\u{1100}'..='\u{11ff}' | '\u{ac00}'..='\u{d7af}' => return Some(EastAsia::Korean),
             '\u{3000}'..='\u{303f}'
             | '\u{3400}'..='\u{4dbf}'
             | '\u{4e00}'..='\u{9fff}'
@@ -95,7 +96,7 @@ pub fn east_asian_font(text: &str) -> Option<&'static str> {
             _ => {}
         }
     }
-    ideographs.then_some("SimSun")
+    ideographs.then_some(EastAsia::Chinese)
 }
 
 /// A font's natural line height (ascent + descent + line gap) over its size: what Word's
