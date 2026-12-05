@@ -1,0 +1,6 @@
+# Left out of the archive Composer downloads.
+/corpus export-ignore
+/docs export-ignore
+/tools export-ignore
+/php/tests export-ignore
+/.github export-ignore
