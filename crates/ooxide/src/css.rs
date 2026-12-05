@@ -36,6 +36,7 @@ pub enum PseudoElement {
     Before,
     After,
     Marker,
+    FirstLetter,
 }
 
 /// Where the rightmost compound selector puts a rule in the rule index.
@@ -589,6 +590,10 @@ fn split_pseudo_element(text: &str) -> Option<(&str, PseudoElement)> {
         (["::before", ":before"], PseudoElement::Before),
         (["::after", ":after"], PseudoElement::After),
         (["::marker", "::marker"], PseudoElement::Marker),
+        (
+            ["::first-letter", ":first-letter"],
+            PseudoElement::FirstLetter,
+        ),
     ] {
         for suffix in suffixes {
             if let Some(base) = text.strip_suffix(suffix) {

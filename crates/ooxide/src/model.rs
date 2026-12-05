@@ -258,6 +258,8 @@ pub struct Row {
     pub cant_split: bool,
     /// Minimum height.
     pub height: Option<i32>,
+    /// The height is the exact one, whatever the content.
+    pub exact_height: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

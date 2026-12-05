@@ -11,7 +11,7 @@ use crate::cascade::Styled;
 use crate::computed::{ComputedStyle, SvgPaint};
 use crate::model::Image;
 use crate::ooxml::xml::push_escaped;
-use crate::values::Rgba;
+use crate::values::{self, Rgba};
 use scraper::{ElementRef, Html, Node};
 use std::sync::Arc;
 
@@ -85,16 +85,32 @@ struct Resolved {
 impl Resolved {
     fn of(paint: &SvgPaint, color: Rgba) -> Resolved {
         Resolved {
-            fill: paint
-                .fill
-                .as_deref()
-                .map(|value| current_color(value, color)),
+            fill: paint.fill.as_deref().map(|value| paint_value(value, color)),
             stroke: paint
                 .stroke
                 .as_deref()
-                .map(|value| current_color(value, color)),
+                .map(|value| paint_value(value, color)),
             stroke_width: paint.stroke_width.clone(),
         }
+    }
+}
+
+/// A paint value any SVG reader understands: `currentColor` and colors CSS knows but SVG 1.1
+/// does not (`oklch()`, `color-mix()`…) become hexadecimal; `none` and `url()` stay.
+fn paint_value(value: &str, color: Rgba) -> String {
+    let value = current_color(value, color);
+    match values::color(&value) {
+        Some(values::Color::Rgba(parsed)) if parsed.a <= 0.0 => "none".into(),
+        Some(values::Color::Rgba(parsed)) => {
+            let white = Rgba {
+                r: 255,
+                g: 255,
+                b: 255,
+                a: 1.0,
+            };
+            format!("#{}", parsed.over(white).hex())
+        }
+        _ => value,
     }
 }
 
@@ -252,7 +268,14 @@ impl Builder<'_> {
             if root.is_some() && (written == "width" || written == "height") {
                 continue;
             }
-            let mut attribute = current_color(attribute, style.color);
+            let mut attribute = if matches!(
+                written.as_str(),
+                "fill" | "stroke" | "stop-color" | "color" | "flood-color" | "lighting-color"
+            ) {
+                paint_value(attribute, style.color)
+            } else {
+                current_color(attribute, style.color)
+            };
             if written == "style" && !paint.is_empty() {
                 if !attribute.trim_end().ends_with(';') && !attribute.trim().is_empty() {
                     attribute.push(';');

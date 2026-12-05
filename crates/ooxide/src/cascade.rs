@@ -74,6 +74,7 @@ pub struct Styled {
     pub before: Option<ComputedStyle>,
     pub after: Option<ComputedStyle>,
     pub marker: Option<ComputedStyle>,
+    pub first_letter: Option<ComputedStyle>,
     pub vars: Vars,
 }
 
@@ -85,6 +86,7 @@ impl Styled {
             before: None,
             after: None,
             marker: None,
+            first_letter: None,
             vars: Vars::default(),
         }
     }
@@ -180,6 +182,7 @@ impl Styler {
             before: None,
             after: None,
             marker: None,
+            first_letter: None,
             vars: parent.vars.clone(),
         }
     }
@@ -213,7 +216,7 @@ impl Styler {
             matched.push((rule.pseudo, priority, &rule.declarations));
         });
 
-        let mut winners: [Winners<'_>; 4] = Default::default();
+        let mut winners: [Winners<'_>; 5] = Default::default();
 
         // Presentational hints: author level, below every author rule.
         for declaration in hints.iter().flatten() {
@@ -233,6 +236,7 @@ impl Styler {
                 PseudoElement::Before => 1,
                 PseudoElement::After => 2,
                 PseudoElement::Marker => 3,
+                PseudoElement::FirstLetter => 4,
             };
             for declaration in declarations.iter() {
                 let mut priority = *priority;
@@ -269,7 +273,7 @@ impl Styler {
             );
         }
 
-        let [own, before, after, marker] = winners;
+        let [own, before, after, marker, first_letter] = winners;
         let (style, vars) = self.compute(&own, &parent.style, &parent.vars);
         if is_root {
             self.root_font_size.set(style.font_size);
@@ -290,12 +294,14 @@ impl Styler {
         let before = generated(&before, true);
         let after = generated(&after, true);
         let marker = generated(&marker, false);
+        let first_letter = generated(&first_letter, false);
 
         Styled {
             style,
             before,
             after,
             marker,
+            first_letter,
             vars,
         }
     }
@@ -347,6 +353,7 @@ impl Styler {
                     substitute(value, &lookup, 0).map(Into::into)
                 }
                 Value::Plain(value) => Some((*value).into()),
+                Value::FromShorthand(_, value) if is_wide_keyword(value) => Some((*value).into()),
                 Value::FromShorthand(shorthand, value) => {
                     let longhands = split.entry(shorthand).or_insert_with(|| {
                         substitute(value, &lookup, 0)
@@ -513,6 +520,13 @@ fn keep_greatest<'a>(
 }
 
 /// The physical longhands a shorthand sets, interned for the process.
+/// `inherit`, `initial`, `unset` or `revert`: valid for every longhand of a shorthand.
+fn is_wide_keyword(value: &str) -> bool {
+    ["inherit", "initial", "unset", "revert", "revert-layer"]
+        .iter()
+        .any(|keyword| value.eq_ignore_ascii_case(keyword))
+}
+
 fn shorthand_longhands(name: &str) -> &'static [&'static str] {
     use std::sync::{Mutex, OnceLock};
     static CACHE: OnceLock<Mutex<HashMap<String, &'static [&'static str]>>> = OnceLock::new();

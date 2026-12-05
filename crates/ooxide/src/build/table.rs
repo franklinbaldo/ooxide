@@ -789,6 +789,7 @@ fn build_table(
             header: row.header && header_rows,
             cant_split: row.styled.style.break_inside_avoid,
             height: height.map(|height| height.round() as i32),
+            ..Row::default()
         });
     }
 

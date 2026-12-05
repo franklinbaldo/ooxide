@@ -251,3 +251,20 @@ fn the_schema_order_check_rejects_properties_word_would_refuse() {
         Err("w:spacing is out of order in w:pPr".to_string())
     );
 }
+
+#[test]
+fn utilities_beat_base_resets_and_renders_are_reproducible() {
+    let html = r#"<style>
+        @layer base { a { text-decoration: inherit; -webkit-text-decoration: inherit } div { border: inherit } }
+        @layer utilities { .underline { text-decoration-line: underline } .line { border-bottom: 1px solid #000 } }
+    </style><p><a href="https://x.test" class="underline">link</a></p><div class="line">boxed</div>"#;
+
+    let first = render(html);
+
+    let body = first.body();
+    assert!(body.contains(r#"<w:u w:val="single"/>"#), "{body}");
+    assert!(body.contains("<w:bottom"), "{body}");
+    for _ in 0..30 {
+        assert_eq!(render(html).document(), first.document());
+    }
+}

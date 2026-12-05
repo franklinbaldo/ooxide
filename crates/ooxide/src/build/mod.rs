@@ -6,6 +6,7 @@
 //! paragraph, nested boxes become indents, decorated boxes become paragraph borders or
 //! single-cell tables, and flex or grid rows become borderless tables.
 
+mod bars;
 mod content;
 mod fonts;
 mod page;
@@ -192,6 +193,8 @@ impl Gap {
 /// Where blocks are written: the body, a table cell, a header or footer.
 #[derive(Default)]
 struct Flow {
+    /// The `::first-letter` style waiting for the block's first letter.
+    first_letter: Option<Box<ComputedStyle>>,
     blocks: Vec<Block>,
     paragraph: Option<OpenParagraph>,
     gap: Gap,
@@ -551,6 +554,9 @@ impl<'a> Builder<'a> {
             );
         }
 
+        if bars::is_dot(element, styled) {
+            return bars::dot(self, styled, &inline);
+        }
         self.inline_spacing(style, &inline, parent, 3);
         self.generated(element, styled, styled.before.as_ref(), &inline);
         self.children(element, styled, &inline);
@@ -683,6 +689,8 @@ impl<'a> Builder<'a> {
         let Some(content) = style.content.clone() else {
             return;
         };
+        // `::before { counter-increment: … }` counts like an element would.
+        self.counters.enter(style);
         let content = if content.contains("attr(") {
             content::attributes(&content, element)
         } else {
@@ -695,6 +703,7 @@ impl<'a> Builder<'a> {
             &mut self.quote_depth,
             self.document.language.as_deref(),
         );
+        self.counters.leave();
         if text.is_empty() {
             return;
         }
@@ -731,6 +740,12 @@ impl<'a> Builder<'a> {
         }
         if element.value().name() == "hr" {
             return self.rule(style);
+        }
+        if bars::is_bar(element, &styled) {
+            return bars::bar(self, &styled, None);
+        }
+        if let Some(fill) = bars::progress(self, element, &styled) {
+            return bars::bar(self, &styled, Some(fill));
         }
 
         let decorated =
@@ -780,14 +795,23 @@ impl<'a> Builder<'a> {
             opacity: 1.0,
             ..InlineContext::default()
         };
+        if let Some(first_letter) = &styled.first_letter {
+            self.flow().first_letter = Some(Box::new(first_letter.clone()));
+        }
+        if matches!(element.value().name(), "input" | "select" | "textarea") {
+            self.form_control(element, &styled, &inline);
+        }
         self.generated(element, &styled, styled.before.as_ref(), &inline);
-        if table::is_inline_row(self, element, &styled) {
+        if matches!(element.value().name(), "input" | "select" | "textarea") {
+            // Written above as the control's value.
+        } else if table::is_inline_row(self, element, &styled) {
             self.inline_row(element, &styled, &inline);
         } else {
             self.children(element, &styled, &inline);
         }
         self.generated(element, &styled, styled.after.as_ref(), &inline);
         self.flush();
+        self.flow().first_letter = None;
 
         self.boxes.pop();
         // A list item without content still shows its marker.
@@ -1125,6 +1149,19 @@ impl<'a> Builder<'a> {
 
     pub(crate) fn text(&mut self, text: &str, style: &ComputedStyle, inline: &InlineContext) {
         if text.is_empty() {
+            return;
+        }
+        if self
+            .flows
+            .last()
+            .is_some_and(|flow| flow.first_letter.is_some())
+            && let Some((index, letter)) = text.char_indices().find(|(_, c)| c.is_alphanumeric())
+        {
+            let first = self.flow().first_letter.take().expect("checked above");
+            let end = index + letter.len_utf8();
+            // Opening punctuation belongs to the first letter, as in CSS.
+            self.text(&text[..end], &first, inline);
+            self.text(&text[end..], style, inline);
             return;
         }
         let white_space = style.white_space;
@@ -1646,6 +1683,7 @@ impl<'a> Builder<'a> {
 
     fn form_control(&mut self, element: ElementRef<'_>, styled: &Styled, inline: &InlineContext) {
         let value = element.value();
+        let mut placeholder = false;
         let text = match value.name() {
             "input" => match value.attr("type").unwrap_or("text") {
                 "checkbox" | "radio" => if value.attr("checked").is_some() {
@@ -1655,11 +1693,13 @@ impl<'a> Builder<'a> {
                 }
                 .to_string(),
                 "hidden" => return,
-                _ => value
-                    .attr("value")
-                    .or_else(|| value.attr("placeholder"))
-                    .unwrap_or_default()
-                    .to_string(),
+                _ => match value.attr("value") {
+                    Some(value) => value.to_string(),
+                    None => {
+                        placeholder = true;
+                        value.attr("placeholder").unwrap_or_default().to_string()
+                    }
+                },
             },
             "select" => element
                 .select(
@@ -1670,7 +1710,16 @@ impl<'a> Builder<'a> {
                 .unwrap_or_default(),
             _ => element.text().collect(),
         };
-        self.text(&text, &styled.style, inline);
+        let mut style = styled.style.clone();
+        if placeholder {
+            style.color = style.color.with_alpha(0.55);
+        }
+        if text.trim().is_empty() {
+            // An empty field keeps its box.
+            self.text("\u{a0}", &style, inline);
+        } else {
+            self.text(&text, &style, inline);
+        }
     }
 }
 

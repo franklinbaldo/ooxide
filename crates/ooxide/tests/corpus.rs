@@ -21,6 +21,14 @@ fn every_corpus_document_renders_cleanly() {
         };
 
         let output = ooxide::render(&html, &options).unwrap();
+        for _ in 0..3 {
+            let again = ooxide::render(&html, &options).unwrap();
+            assert!(
+                again.bytes == output.bytes,
+                "{} renders differently from one run to the next",
+                directory.display()
+            );
+        }
 
         let warnings: Vec<_> = output
             .diagnostics

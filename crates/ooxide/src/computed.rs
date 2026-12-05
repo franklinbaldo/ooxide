@@ -476,7 +476,10 @@ pub fn compute(
         };
     }
 
-    for (name, value) in declared {
+    // A fixed order, so that a render never depends on how a hash map lays out its keys.
+    let mut ordered: Vec<_> = declared.iter().collect();
+    ordered.sort_unstable_by_key(|(name, _)| &**name);
+    for (name, value) in ordered {
         let name: &str = name;
         if name == "font-size" || name == "color" {
             continue;
@@ -535,7 +538,7 @@ fn apply_keyword(
     };
 
     macro_rules! copy {
-        ($($field:ident $([$index:expr])?),+) => {{ $( style.$field $([$index])? = source.$field $([$index])?.clone(); )+ }};
+        ($($field:ident $(.$sub:ident)? $([$index:expr])?),+) => {{ $( style.$field $(.$sub)? $([$index])? = source.$field $(.$sub)? $([$index])?.clone(); )+ }};
     }
 
     match name {
@@ -548,17 +551,36 @@ fn apply_keyword(
         "padding-right" => copy!(padding[1]),
         "padding-bottom" => copy!(padding[2]),
         "padding-left" => copy!(padding[3]),
-        "border-top-width" | "border-top-style" | "border-top-color" => copy!(border[0]),
-        "border-right-width" | "border-right-style" | "border-right-color" => copy!(border[1]),
-        "border-bottom-width" | "border-bottom-style" | "border-bottom-color" => copy!(border[2]),
-        "border-left-width" | "border-left-style" | "border-left-color" => copy!(border[3]),
+        "border-top-width" => style.border[0].width = source.border[0].width,
+        "border-right-width" => style.border[1].width = source.border[1].width,
+        "border-bottom-width" => style.border[2].width = source.border[2].width,
+        "border-left-width" => style.border[3].width = source.border[3].width,
+        "border-top-style" => style.border[0].style = source.border[0].style,
+        "border-right-style" => style.border[1].style = source.border[1].style,
+        "border-bottom-style" => style.border[2].style = source.border[2].style,
+        "border-left-style" => style.border[3].style = source.border[3].style,
+        "border-top-color" => style.border[0].color = source.border[0].color,
+        "border-right-color" => style.border[1].color = source.border[1].color,
+        "border-bottom-color" => style.border[2].color = source.border[2].color,
+        "border-left-color" => style.border[3].color = source.border[3].color,
         "width" => copy!(width),
         "height" => copy!(height),
         "background-color" => copy!(background_color),
         "background-image" => copy!(background_image),
-        "text-decoration-line" | "text-decoration-color" | "text-decoration-style" => {
-            copy!(decoration)
+        "text-decoration-line" => {
+            copy!(
+                decoration.underline,
+                decoration.line_through,
+                decoration.overline
+            )
         }
+        "text-decoration-color" => copy!(decoration.color),
+        "text-decoration-style" => copy!(
+            decoration.double,
+            decoration.dotted,
+            decoration.dashed,
+            decoration.wavy
+        ),
         "vertical-align" => copy!(vertical_align, baseline_shift),
         "position" => copy!(position, running),
         "float" => copy!(float),

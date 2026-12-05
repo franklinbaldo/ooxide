@@ -333,9 +333,10 @@ impl Writer<'_> {
                     self.out.push_str("<w:cantSplit/>");
                 }
                 if let Some(height) = row.height {
+                    let rule = if row.exact_height { "exact" } else { "atLeast" };
                     let _ = write!(
                         self.out,
-                        r#"<w:trHeight w:val="{}" w:hRule="atLeast"/>"#,
+                        r#"<w:trHeight w:val="{}" w:hRule="{rule}"/>"#,
                         height.max(0)
                     );
                 }
