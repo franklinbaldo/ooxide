@@ -6,4 +6,7 @@
 /php/bin/ooxide.exe
 /php/bin/*.tmp
 /corpus/**/out/
+/validation
+/tools/validate/bin
+/tools/validate/obj
 .DS_Store

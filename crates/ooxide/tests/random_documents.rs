@@ -249,6 +249,11 @@ fn random_documents_render_to_well_formed_parts() {
         let result = std::panic::catch_unwind(|| {
             let output = ooxide::render(&html, &ooxide::Options::default())
                 .unwrap_or_else(|error| panic!("render failed: {error:?}"));
+            // `OOXIDE_DUMP=dir` keeps the documents, for the Open XML validator of CI.
+            if let Ok(directory) = std::env::var("OOXIDE_DUMP") {
+                std::fs::write(format!("{directory}/random-{case}.docx"), &output.bytes)
+                    .expect("dump directory");
+            }
             common::unpack(output.bytes, output.diagnostics);
         });
         if result.is_err() {

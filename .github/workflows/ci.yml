@@ -43,3 +43,25 @@ jobs:
       - run: composer validate --strict
       - run: composer install --no-interaction --prefer-dist
       - run: vendor/bin/phpunit
+
+  word:
+    name: Word schema (Open XML SDK)
+    needs: rust
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Render the corpus and random documents
+        run: |
+          mkdir -p validation
+          cargo build --release -p ooxide-cli
+          for directory in corpus/*/; do
+            name=$(basename "$directory")
+            target/release/ooxide render "$directory/input.html" -o "validation/$name.docx"
+          done
+          OOXIDE_DUMP="$PWD/validation" OOXIDE_CASES=150 cargo test --release -p ooxide --test random_documents
+      - run: dotnet run -c Release --project tools/validate -- validation/*.docx
