@@ -17,6 +17,8 @@ const MAX_NAME: usize = 40;
 
 struct Target {
     bookmark: Bookmark,
+    /// The level of a heading, or of the first heading inside the element.
+    heading: Option<u8>,
     /// Filled when the builder meets the element: it may never, as under `display: none`.
     seen: Option<Seen>,
 }
@@ -95,11 +97,22 @@ impl Targets {
                 id.to_string(),
                 Target {
                     bookmark,
+                    heading: std::iter::once(element)
+                        .chain(element.descendants().filter_map(ElementRef::wrap))
+                        .find_map(|element| super::heading_level(element.value().name())),
                     seen: None,
                 },
             );
         }
         Targets(targets)
+    }
+
+    /// The heading level of the target whose bookmark is `name`.
+    pub fn heading(&self, name: &str) -> Option<u8> {
+        self.0
+            .values()
+            .find(|target| *target.bookmark.name == *name)?
+            .heading
     }
 
     /// The bookmark name a link to `id` points to.

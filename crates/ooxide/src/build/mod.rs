@@ -15,6 +15,7 @@ mod resources;
 mod svg;
 mod table;
 mod targets;
+mod toc;
 
 use crate::Options;
 use crate::cascade::{Styled, Styler};
@@ -66,6 +67,7 @@ pub fn build(html: &str, options: &Options, diagnostics: &mut Diagnostics) -> Do
         running: HashMap::new(),
         targets,
         carried: Vec::new(),
+        toc: None,
         running_depth: 0,
         counters: content::Counters::default(),
         quote_depth: 0,
@@ -309,6 +311,8 @@ pub(crate) struct Builder<'a> {
     running: HashMap<String, (Vec<Block>, Arc<ComputedStyle>)>,
     /// The elements cross-references and links point to.
     targets: Targets,
+    /// Inside a table of contents: the list depth around it.
+    toc: Option<u8>,
     /// Bookmarks that start in the next flow, such as a table row's.
     carried: Vec<Bookmark>,
     /// Inside a running element, which headers repeat: it holds no bookmark.
@@ -488,7 +492,11 @@ impl<'a> Builder<'a> {
                             "floated boxes other than images are placed in the flow",
                         );
                     }
-                    self.block_box(element, styled);
+                    if self.toc.is_none() && toc::is_toc(element) {
+                        self.table_of_contents(element, styled);
+                    } else {
+                        self.block_box(element, styled);
+                    }
                 } else {
                     self.inline_box(element, &styled, inline);
                 }
@@ -938,15 +946,7 @@ impl<'a> Builder<'a> {
         };
 
         let frame = decorated.then(|| self.paragraph_frame(style, basis, opacity, parent.backdrop));
-        let heading = match element.value().name() {
-            "h1" => Some(1),
-            "h2" => Some(2),
-            "h3" => Some(3),
-            "h4" => Some(4),
-            "h5" => Some(5),
-            "h6" => Some(6),
-            _ => None,
-        };
+        let heading = heading_level(element.value().name());
 
         BoxContext {
             style: Arc::new(style.clone()),
@@ -1448,6 +1448,10 @@ impl<'a> Builder<'a> {
             ..ParagraphProps::default()
         };
         self.line_control(style, &mut props);
+        // The depth of an entry; kept only by the paragraphs that become entries.
+        props.toc_level = self
+            .toc
+            .map(|base| context.list_depth.saturating_sub(base).clamp(1, 9));
         if let Some(level) = context.heading {
             props.style = Some(Arc::from(format!("Heading{level}")));
             props.outline_level = Some(level - 1);
@@ -1762,6 +1766,18 @@ enum Piece<'t> {
     Text(String),
     Break,
     Tab,
+}
+
+fn heading_level(name: &str) -> Option<u8> {
+    match name {
+        "h1" => Some(1),
+        "h2" => Some(2),
+        "h3" => Some(3),
+        "h4" => Some(4),
+        "h5" => Some(5),
+        "h6" => Some(6),
+        _ => None,
+    }
 }
 
 pub(crate) fn is_block_level(style: &ComputedStyle) -> bool {

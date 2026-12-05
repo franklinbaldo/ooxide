@@ -566,3 +566,70 @@ fn targets_in_tables_rows_cells_and_inline_elements_get_bookmarks() {
     assert!(body[start..end].contains(">inside</w:t>"), "{body}");
     assert!(!body[start..end].contains("after"), "{body}");
 }
+
+const CONTENTS: &str = r##"<style>.toc a::after { content: leader(dotted) target-counter(attr(href), page) }
+.toc ol { list-style: none }</style>"##;
+
+#[test]
+fn a_doc_toc_container_becomes_a_toc_field_around_its_entries() {
+    let rendered = render(&format!(
+        r##"{CONTENTS}<nav role="doc-toc" class="toc"><h2>Contents</h2><ol>
+        <li><a href="#summary">Summary</a></li>
+        <li><a href="#incidents">Incidents</a><ol><li><a href="#dns">DNS</a></li></ol></li>
+        </ol></nav><p>After</p>
+        <h1 id="summary">Summary</h1><h1 id="incidents">Incidents</h1><h2 id="dns">DNS</h2>"##
+    ));
+
+    let body = rendered.body();
+    assert!(
+        body.contains(r#"> TOC \o &quot;1-2&quot; \h \z \u </w:instrText>"#),
+        "{body}"
+    );
+    assert_eq!(count(body, r#"<w:pStyle w:val="TOC1"/>"#), 2, "{body}");
+    assert_eq!(count(body, r#"<w:pStyle w:val="TOC2"/>"#), 1, "{body}");
+    assert_eq!(count(body, "PAGEREF"), 3, "{body}");
+    for name in ["summary", "incidents", "dns"] {
+        assert!(body.contains(&format!(r#"<w:hyperlink w:anchor="{name}">"#)));
+        assert!(body.contains(&format!(r#"w:name="{name}""#)));
+    }
+    // The title stays outside the field, and the text after it too.
+    let field = body.find("TOC \\o").expect("field");
+    assert!(body[..field].contains(">Contents</w:t>"), "{body}");
+    let end = body.rfind(r#"<w:pStyle w:val="TOC1"/>"#).expect("entry");
+    assert!(body[end..].contains(">After</w:t>"), "{body}");
+    let styles = rendered.part("word/styles.xml");
+    assert!(styles.contains(r#"<w:name w:val="toc 2"/>"#), "{styles}");
+    assert!(!styles.contains(r#"w:styleId="TOC3""#), "{styles}");
+}
+
+#[test]
+fn an_empty_doc_toc_is_a_field_with_a_placeholder() {
+    let rendered = render(r#"<nav role="doc-toc"></nav><h1>Later</h1>"#);
+
+    let body = rendered.body();
+    assert!(body.contains(r#"TOC \o &quot;1-3&quot;"#), "{body}");
+    assert!(body.contains("Update the table of contents to fill it"));
+    assert!(rendered.part("word/settings.xml").contains("updateFields"));
+}
+
+#[test]
+fn a_toc_in_a_decorated_box_is_found_inside_it() {
+    let rendered = render(
+        r##"<nav role="doc-toc" style="border:1px solid;padding:60px"><p><a href="#a">A</a></p></nav><p id="a">A</p>"##,
+    );
+
+    let body = rendered.body();
+    assert!(body.contains("<w:tbl>"), "{body}");
+    assert!(body.contains(r#"TOC \o &quot;1-3&quot;"#), "{body}");
+    assert!(body.contains(r#"<w:pStyle w:val="TOC1"/>"#), "{body}");
+}
+
+#[test]
+fn a_toc_laid_out_as_a_table_stays_a_list_of_links() {
+    let rendered = render(
+        r##"<nav role="doc-toc"><div style="display:grid;grid-template-columns:1fr 1fr"><div><p><a href="#a">A</a></p></div><div><p><a href="#a">B</a></p></div></div><p><a href="#a">C</a></p></nav><p id="a">A</p>"##,
+    );
+
+    assert!(!rendered.body().contains("TOC \\o"));
+    assert!(rendered.has_diagnostic("toc.layout"));
+}

@@ -12,16 +12,31 @@ use std::sync::Arc;
 pub struct StyleSet {
     pub normal: RunProps,
     pub headings: [Option<RunProps>; 6],
+    /// The `TOC<n>` styles of tables of contents, only those the document uses.
+    pub contents: [Option<RunProps>; 9],
 }
 
 impl StyleSet {
     pub fn base(&self, style: Option<&str>) -> &RunProps {
         style
-            .and_then(|style| style.strip_prefix("Heading"))
-            .and_then(|level| level.parse::<usize>().ok())
-            .and_then(|level| self.headings.get(level.checked_sub(1)?)?.as_ref())
+            .and_then(|style| {
+                if let Some(level) = level_of(style, "Heading") {
+                    self.headings.get(level)?.as_ref()
+                } else {
+                    self.contents.get(level_of(style, "TOC")?)?.as_ref()
+                }
+            })
             .unwrap_or(&self.normal)
     }
+}
+
+/// The index of a numbered style: 0 for `Heading1` with the prefix `Heading`.
+fn level_of(style: &str, prefix: &str) -> Option<usize> {
+    style
+        .strip_prefix(prefix)?
+        .parse::<usize>()
+        .ok()?
+        .checked_sub(1)
 }
 
 /// Font, size and color of a run.
@@ -31,6 +46,7 @@ pub fn cluster(document: &Document) -> StyleSet {
     // (font, size, color) weighted by the length of text written with them.
     let mut weights: HashMap<RunKey, usize> = HashMap::new();
     let mut headings: [Option<RunProps>; 6] = Default::default();
+    let mut contents: [Option<RunProps>; 9] = Default::default();
     visit(&document.body, &mut |style, inline| {
         if let Inline::Run(run) = inline {
             let key = (
@@ -39,13 +55,13 @@ pub fn cluster(document: &Document) -> StyleSet {
                 run.props.color.map(|color| color.hex()),
             );
             *weights.entry(key).or_default() += run.text.chars().count();
-            if let Some(level) = style
-                .and_then(|style| style.strip_prefix("Heading"))
-                .and_then(|level| level.parse::<usize>().ok())
-                && (1..=6).contains(&level)
-                && headings[level - 1].is_none()
-            {
-                headings[level - 1] = Some(RunProps {
+            // The first run of a numbered style gives the style its look.
+            let numbered = style.and_then(|style| match level_of(style, "Heading") {
+                Some(level) => headings.get_mut(level),
+                None => contents.get_mut(level_of(style, "TOC")?),
+            });
+            if let Some(look @ None) = numbered {
+                *look = Some(RunProps {
                     font: run.props.font.clone(),
                     size: run.props.size,
                     bold: run.props.bold,
@@ -81,7 +97,11 @@ pub fn cluster(document: &Document) -> StyleSet {
             })
         });
     }
-    StyleSet { normal, headings }
+    StyleSet {
+        normal,
+        headings,
+        contents,
+    }
 }
 
 fn visit(blocks: &[Block], visit_inline: &mut impl FnMut(Option<&str>, &Inline)) {
@@ -140,6 +160,15 @@ pub fn write(styles: &StyleSet, language: &str) -> String {
         let mut props = String::new();
         write_run_props(&mut props, &heading, &styles.normal);
         out.push_str(&props);
+        out.push_str("</w:style>");
+    }
+    for (index, look) in styles.contents.iter().enumerate() {
+        let Some(look) = look else { continue };
+        let level = index + 1;
+        out.push_str(&format!(
+            r#"<w:style w:type="paragraph" w:styleId="TOC{level}"><w:name w:val="toc {level}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:unhideWhenUsed/>"#
+        ));
+        write_run_props(&mut out, look, &styles.normal);
         out.push_str("</w:style>");
     }
     out.push_str("</w:styles>");

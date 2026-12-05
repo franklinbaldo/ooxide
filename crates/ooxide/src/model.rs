@@ -137,6 +137,8 @@ pub struct BorderLine {
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct ParagraphProps {
     pub style: Option<Arc<str>>,
+    /// The nesting depth of a paragraph inside a table of contents.
+    pub toc_level: Option<u8>,
     pub keep_next: bool,
     pub keep_lines: bool,
     pub page_break_before: bool,
@@ -202,6 +204,10 @@ pub enum Inline {
         reference: Box<Reference>,
         props: RunProps,
     },
+    /// A field that spans paragraphs, such as a table of contents: its instruction, up to the
+    /// matching [`Inline::FieldEnd`].
+    FieldStart(Box<str>),
+    FieldEnd,
     /// Every paragraph closes the bookmarks it opens.
     BookmarkStart(Bookmark),
     BookmarkEnd(u32),

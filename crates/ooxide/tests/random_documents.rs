@@ -48,6 +48,7 @@ const TAGS: &[&str] = &[
     "col",
     "details",
     "summary",
+    "nav",
     "q",
 ];
 
@@ -142,6 +143,7 @@ const ATTRIBUTES: &[&str] = &[
     r##"href="#missing""##,
     r##"data-ref="#other""##,
     r#"id="other""#,
+    r#"role="doc-toc""#,
     r#"id="Target""#,
     r##"href="#Target""##,
     r#"href="javascript:alert(1)""#,

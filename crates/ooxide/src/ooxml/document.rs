@@ -215,6 +215,8 @@ impl Writer<'_> {
                 self.out.push_str("</w:r>");
                 self.field_end(props, base);
             }
+            Inline::FieldStart(instruction) => self.field_begin(instruction, base, base),
+            Inline::FieldEnd => self.field_end(base, base),
             // Resolved by the builder.
             Inline::Reference { .. } => {}
             Inline::BookmarkStart(bookmark) => {
