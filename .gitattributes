@@ -4,3 +4,4 @@
 /tools export-ignore
 /php/tests export-ignore
 /.github export-ignore
+/ROADMAP.md export-ignore

@@ -45,7 +45,7 @@
         }
     },
     "archive": {
-        "exclude": ["/crates", "/tools", "/corpus", "/docs", "/.github", "/php/tests", "/Cargo.toml", "/Cargo.lock"]
+        "exclude": ["/crates", "/tools", "/corpus", "/docs", "/ROADMAP.md", "/.github", "/php/tests", "/Cargo.toml", "/Cargo.lock"]
     },
     "config": {
         "sort-packages": true
