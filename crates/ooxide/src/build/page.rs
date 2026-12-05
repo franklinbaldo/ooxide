@@ -10,7 +10,7 @@ use crate::css::{Declaration, Sheet};
 use crate::diagnostics::Diagnostics;
 use crate::model::*;
 use crate::values::{self, LengthContext, split_top_level, unquote};
-use std::collections::HashMap;
+use rustc_hash::FxHashMap as HashMap;
 use std::sync::Arc;
 
 pub struct Setup {

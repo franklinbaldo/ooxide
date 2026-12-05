@@ -643,6 +643,7 @@ dependencies = [
  "imagesize",
  "lightningcss",
  "roxmltree",
+ "rustc-hash",
  "scraper",
  "serde",
  "zip",

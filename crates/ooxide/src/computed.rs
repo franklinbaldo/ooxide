@@ -4,7 +4,7 @@ use crate::values::{
     self, Color, LengthContext, LengthPct, LengthPctAuto, Rgba, length_pct, length_pct_auto,
     split_commas, split_top_level,
 };
-use std::collections::HashMap;
+use rustc_hash::FxHashMap as HashMap;
 use std::sync::Arc;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

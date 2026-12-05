@@ -7,8 +7,8 @@
 
 use crate::computed::{self, ComputedStyle};
 use crate::css::{self, Declaration, PseudoElement, RegisteredProperty, RuleKey, Sheet};
+use rustc_hash::FxHashMap as HashMap;
 use scraper::ElementRef;
-use std::collections::HashMap;
 use std::sync::Arc;
 
 /// The browser defaults ooxide starts from, written as CSS.
@@ -126,7 +126,7 @@ impl Styler {
         );
 
         let mut index = Index::default();
-        let mut registered = HashMap::new();
+        let mut registered = HashMap::default();
         let mut entries = Vec::with_capacity(sheets.len());
 
         for (position, (sheet, origin)) in sheets.into_iter().enumerate() {
@@ -341,8 +341,9 @@ impl Styler {
         let vars = self.custom_properties(winners, parent_vars);
         let lookup = |name: &str| self.lookup(&vars, name);
 
-        let mut declared: HashMap<Box<str>, Box<str>> = HashMap::with_capacity(winners.len());
-        let mut split: HashMap<&str, Longhands> = HashMap::new();
+        let mut declared: HashMap<Box<str>, Box<str>> =
+            HashMap::with_capacity_and_hasher(winners.len(), Default::default());
+        let mut split: HashMap<&str, Longhands> = HashMap::default();
 
         for (name, (_, value)) in winners {
             if name.starts_with("--") {
@@ -377,7 +378,7 @@ impl Styler {
     fn custom_properties(&self, winners: &Winners<'_>, parent: &Vars) -> Vars {
         let mut vars = Vars {
             inherited: parent.inherited.clone(),
-            own: HashMap::new(),
+            own: HashMap::default(),
         };
         let declared: HashMap<&str, &str> = winners
             .iter()
@@ -530,7 +531,7 @@ fn is_wide_keyword(value: &str) -> bool {
 fn shorthand_longhands(name: &str) -> &'static [&'static str] {
     use std::sync::{Mutex, OnceLock};
     static CACHE: OnceLock<Mutex<HashMap<String, &'static [&'static str]>>> = OnceLock::new();
-    let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    let cache = CACHE.get_or_init(|| Mutex::new(HashMap::default()));
     let mut cache = cache
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -649,7 +650,7 @@ fn layer_ranks<'a>(sheets: impl Iterator<Item = &'a Arc<Sheet>>) -> HashMap<Stri
             }
         }
     }
-    let mut ranks = HashMap::new();
+    let mut ranks = HashMap::default();
     visit(None, &names, &mut ranks);
     ranks
 }
