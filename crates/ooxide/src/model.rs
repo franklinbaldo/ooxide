@@ -187,6 +187,8 @@ pub enum VerticalPosition {
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct RunProps {
     pub font: Option<Arc<str>>,
+    /// The font of Chinese, Japanese and Korean characters, when the run holds some.
+    pub east_asia: Option<&'static str>,
     /// Half-points.
     pub size: u32,
     pub bold: bool,

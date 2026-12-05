@@ -1255,6 +1255,9 @@ impl<'a> Builder<'a> {
         ends_with_space: bool,
     ) {
         let visible = text.chars().any(|character| character != ' ');
+        let mut props = props.clone();
+        props.east_asia = fonts::east_asian_font(&text);
+        let props = &props;
         let paragraph = self.open_paragraph();
         paragraph.after_space = ends_with_space;
         paragraph.visible |= visible;
@@ -1323,6 +1326,7 @@ impl<'a> Builder<'a> {
         }
 
         RunProps {
+            east_asia: None,
             font: Some(fonts::resolve(&style.font_family)),
             size: half_points(size),
             bold: style.is_bold(),

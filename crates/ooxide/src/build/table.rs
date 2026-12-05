@@ -871,6 +871,7 @@ pub fn framed(builder: &mut Builder<'_>, element: ElementRef<'_>, styled: Styled
         .length_auto(style.height, &style, basis)
         .or_else(|| builder.length_auto(style.min_height, &style, basis));
     let start = builder.flow().blocks.len();
+    let short = lines(&blocks) <= 8;
     let table = Table {
         props: TableProps {
             width,
@@ -888,7 +889,8 @@ pub fn framed(builder: &mut Builder<'_>, element: ElementRef<'_>, styled: Styled
                 blocks,
                 ..Cell::default()
             }],
-            cant_split: style.break_inside_avoid,
+            // A short box moves to the next page whole rather than being cut in two.
+            cant_split: style.break_inside_avoid || short,
             height: height.map(|height| height.round() as i32),
             ..Row::default()
         }],
@@ -1083,6 +1085,27 @@ enum Track {
     Fixed(f32),
     Fraction(f32),
     Auto,
+}
+
+/// The paragraphs of `blocks`, those of nested tables included: a rough measure of height.
+fn lines(blocks: &[Block]) -> usize {
+    blocks
+        .iter()
+        .map(|block| match block {
+            Block::Paragraph(_) => 1,
+            Block::Table(table) => table
+                .rows
+                .iter()
+                .map(|row| {
+                    row.cells
+                        .iter()
+                        .map(|cell| lines(&cell.blocks))
+                        .max()
+                        .unwrap_or(0)
+                })
+                .sum(),
+        })
+        .sum()
 }
 
 /// A borderless table laying out the items of a flex or grid container `width` twips wide.

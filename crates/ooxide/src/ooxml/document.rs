@@ -438,10 +438,16 @@ pub fn write_run_props(out: &mut String, props: &RunProps, base: &RunProps) {
     out.push_str("<w:rPr>");
     let opened = out.len();
 
-    if let Some(font) = &props.font
-        && props.font != base.font
-    {
-        push_fonts(out, font);
+    let font = props.font.as_ref().filter(|_| props.font != base.font);
+    match (font, props.east_asia) {
+        (Some(font), east_asia) => push_fonts(out, font, east_asia),
+        (None, Some(east_asia)) => {
+            let _ = write!(
+                out,
+                r#"<w:rFonts w:hint="eastAsia" w:eastAsia="{east_asia}"/>"#
+            );
+        }
+        (None, None) => {}
     }
     flag(out, "b", props.bold, base.bold);
     flag(out, "bCs", props.bold, base.bold);

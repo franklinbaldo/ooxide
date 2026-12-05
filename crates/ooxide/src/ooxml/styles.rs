@@ -111,7 +111,7 @@ pub fn write(styles: &StyleSet, language: &str) -> String {
     let mut out = String::with_capacity(4096);
     out.push_str(r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>"#);
     let font = styles.normal.font.as_deref().unwrap_or("Arial");
-    push_fonts(&mut out, font);
+    push_fonts(&mut out, font, None);
     if let Some(color) = styles.normal.color {
         out.push_str(&format!(r#"<w:color w:val="{}"/>"#, color.hex()));
     }
@@ -146,12 +146,16 @@ pub fn write(styles: &StyleSet, language: &str) -> String {
     out
 }
 
-pub fn push_fonts(out: &mut String, font: &str) {
+pub fn push_fonts(out: &mut String, font: &str, east_asia: Option<&str>) {
     out.push_str(r#"<w:rFonts w:ascii=""#);
     push_escaped(out, font);
     out.push_str(r#"" w:hAnsi=""#);
     push_escaped(out, font);
-    // No eastAsia font: a Latin font has no CJK glyphs, and Word picks a CJK font itself.
+    // A Latin font has no CJK glyphs: East Asian text gets a font of its own.
+    if let Some(east_asia) = east_asia {
+        out.push_str(r#"" w:hint="eastAsia" w:eastAsia=""#);
+        push_escaped(out, east_asia);
+    }
     out.push_str(r#"" w:cs=""#);
     push_escaped(out, font);
     out.push_str(r#""/>"#);
