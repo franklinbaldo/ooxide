@@ -20,6 +20,19 @@ pub struct Document {
     pub links: Vec<String>,
     pub title: Option<String>,
     pub language: Option<String>,
+    pub metadata: Metadata,
+}
+
+/// What Word shows in File > Info besides the title, from the `<meta>` elements.
+#[derive(Debug, Default)]
+pub struct Metadata {
+    pub author: Option<String>,
+    pub subject: Option<String>,
+    pub description: Option<String>,
+    pub keywords: Option<String>,
+    /// W3C date and time formats, already validated.
+    pub created: Option<String>,
+    pub modified: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

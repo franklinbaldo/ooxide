@@ -328,14 +328,25 @@ fn core_properties(document: &Document, language: &str) -> String {
         r#"xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" "#,
         r#"xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">"#,
     ));
-    if let Some(title) = &document.title {
-        out.push_str("<dc:title>");
-        push_escaped(&mut out, title);
-        out.push_str("</dc:title>");
-    }
-    out.push_str("<dc:language>");
-    push_escaped(&mut out, language);
-    out.push_str("</dc:language></cp:coreProperties>");
+    let metadata = &document.metadata;
+    let mut element = |name: &str, attributes: &str, value: &Option<String>| {
+        if let Some(value) = value {
+            let _ = write!(out, "<{name}{attributes}>");
+            push_escaped(&mut out, value);
+            let _ = write!(out, "</{name}>");
+        }
+    };
+    let date = r#" xsi:type="dcterms:W3CDTF""#;
+    element("dc:title", "", &document.title);
+    element("dc:subject", "", &metadata.subject);
+    element("dc:creator", "", &metadata.author);
+    element("cp:keywords", "", &metadata.keywords);
+    element("dc:description", "", &metadata.description);
+    element("cp:lastModifiedBy", "", &metadata.author);
+    element("dcterms:created", date, &metadata.created);
+    element("dcterms:modified", date, &metadata.modified);
+    element("dc:language", "", &Some(language.to_string()));
+    out.push_str("</cp:coreProperties>");
     out
 }
 

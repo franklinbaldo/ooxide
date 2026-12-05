@@ -291,3 +291,48 @@ fn a_first_page_rule_gives_the_cover_its_own_header_and_footer() {
             .contains("/word/footer2.xml")
     );
 }
+
+#[test]
+fn meta_elements_become_document_properties() {
+    let rendered = render(
+        r#"<head><title>Review</title><meta name="Author" content="Operations &amp; co">
+        <meta name="description" content="Costs <and> incidents"><meta name="keywords" content="a, b">
+        <meta name="dcterms.subject" content="Operations"><meta name="dcterms.created" content="2026-12-05">
+        <meta name="dcterms.modified" content="2026-12-06T10:00:00Z"></head><p>Text</p>"#,
+    );
+
+    let core = rendered.part("docProps/core.xml");
+    for expected in [
+        "<dc:title>Review</dc:title>",
+        "<dc:creator>Operations &amp; co</dc:creator>",
+        "<cp:lastModifiedBy>Operations &amp; co</cp:lastModifiedBy>",
+        "<dc:description>Costs &lt;and&gt; incidents</dc:description>",
+        "<cp:keywords>a, b</cp:keywords>",
+        "<dc:subject>Operations</dc:subject>",
+        r#"<dcterms:created xsi:type="dcterms:W3CDTF">2026-12-05</dcterms:created>"#,
+        r#"<dcterms:modified xsi:type="dcterms:W3CDTF">2026-12-06T10:00:00Z</dcterms:modified>"#,
+    ] {
+        assert!(core.contains(expected), "{expected}: {core}");
+    }
+}
+
+#[test]
+fn absent_or_invalid_metadata_writes_nothing() {
+    let rendered = render(
+        r#"<meta name="author" content="  "><meta name="dcterms.created" content="yesterday"><p>Text</p>"#,
+    );
+
+    let core = rendered.part("docProps/core.xml");
+    for element in [
+        "dc:creator",
+        "cp:lastModifiedBy",
+        "dc:description",
+        "cp:keywords",
+        "dc:subject",
+        "dcterms:created",
+        "dcterms:modified",
+    ] {
+        assert!(!core.contains(element), "{element}: {core}");
+    }
+    assert!(rendered.has_diagnostic("meta.date"));
+}

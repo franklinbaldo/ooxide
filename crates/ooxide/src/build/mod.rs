@@ -9,6 +9,7 @@
 mod bars;
 mod content;
 mod fonts;
+mod metadata;
 mod page;
 mod resources;
 mod svg;
@@ -85,6 +86,7 @@ pub fn build(html: &str, options: &Options, diagnostics: &mut Diagnostics) -> Do
         .map(|title| title.text().collect::<String>().trim().to_string())
         .filter(|title| !title.is_empty())
         .or_else(|| options.title.clone());
+    builder.document.metadata = metadata::read(&dom, builder.diagnostics);
 
     let width = builder.document.page.content_width();
     builder.flows.push(Flow::default());
