@@ -54,6 +54,34 @@ fn word_paragraphs_keep_margins_line_height_and_defaults_as_written() {
 }
 
 #[test]
+fn word_paragraphs_keep_an_empty_paragraph_as_a_blank_line() {
+    let html = r#"<body style="margin:0"><p>A</p><p style="margin:0 0 10pt;font-size:20pt"></p><p>B</p></body>"#;
+    let word = render_with(
+        html,
+        &ooxide::Options {
+            word_paragraphs: true,
+            ..ooxide::Options::default()
+        },
+    );
+    let body = word.body();
+    assert_eq!(count(body, "<w:p>") + count(body, "<w:p "), 3, "{body}");
+    // The blank line keeps its own spacing and the size of its font.
+    assert!(
+        body.contains(r#"<w:spacing w:before="0" w:after="200""#),
+        "{body}"
+    );
+    assert!(body.contains(r#"<w:sz w:val="40"/>"#), "{body}");
+
+    let browser = render(html);
+    let browser = browser.body();
+    assert_eq!(
+        count(browser, "<w:p>") + count(browser, "<w:p "),
+        2,
+        "{browser}"
+    );
+}
+
+#[test]
 fn a_decorated_box_of_text_becomes_a_bordered_shaded_paragraph() {
     let rendered = render(
         r#"<body style="margin:0"><div style="border:1px solid #f00;padding:8px;background:#eee">Boxed</div></body>"#,

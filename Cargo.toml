@@ -3,7 +3,7 @@ members = ["crates/ooxide", "crates/ooxide-cli", "crates/ooxide-py"]
 resolver = "3"
 
 [workspace.package]
-version = "0.2.1-word.1"
+version = "0.2.1-word.2"
 edition = "2024"
 license = "MIT"
 rust-version = "1.89"

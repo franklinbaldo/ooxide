@@ -896,6 +896,21 @@ impl<'a> Builder<'a> {
         self.generated(element, styled.after.as_ref(), &inline);
         self.flush();
         self.flow().first_letter = None;
+        // A browser gives an empty paragraph no height; in a word processor it is a blank line.
+        if self.document.word_paragraphs
+            && matches!(
+                element.value().name(),
+                "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
+            )
+            && self.flow().blocks.len() == start
+        {
+            let mut props = self.paragraph_props(false);
+            props.mark = self.run_props(style, &inline);
+            self.flow().blocks.push(Block::Paragraph(Paragraph {
+                props,
+                content: Vec::new(),
+            }));
+        }
 
         self.boxes.pop();
         // A list item without content still shows its marker.
